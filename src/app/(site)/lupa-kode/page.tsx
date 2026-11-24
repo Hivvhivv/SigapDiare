@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AuthCard } from "@/components/layout/auth-card";
 import { ButtonLink } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
-import { getSupportWhatsapp } from "@/server/queries/settings";
+import { getSupportContact, getSupportWhatsapp } from "@/server/queries/settings";
 
 export const metadata: Metadata = { title: "Lupa Kode Akses" };
 
@@ -11,7 +11,7 @@ const WA_MESSAGE =
   "Halo Admin SIGAP DIARE, saya lupa kode akses.\nNama: \nNomor HP terdaftar: ";
 
 export default async function ForgotCodePage() {
-  const whatsapp = await getSupportWhatsapp();
+  const [whatsapp, contact] = await Promise.all([getSupportWhatsapp(), getSupportContact()]);
 
   return (
     <AuthCard
@@ -34,6 +34,7 @@ export default async function ForgotCodePage() {
         ) : (
           <Callout variant="info">Nomor WhatsApp admin belum diatur. Silakan hubungi peneliti atau kader yang mendampingi Ayah/Bunda.</Callout>
         )}
+        {contact && <p className="text-center text-body text-on-surface-variant">{contact}</p>}
         <p className="text-caption text-on-surface-variant">
           Demi keamanan, admin akan memastikan pesan berasal dari nomor HP yang terdaftar sebelum memberikan kode.
         </p>

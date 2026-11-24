@@ -7,6 +7,7 @@ import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { isStaff } from "@/lib/auth/roles";
 import { formString, safeNextPath, type FormState } from "@/lib/form";
 import { normalizeIndonesianPhone } from "@/lib/phone";
+import { INVALID_PHONE_MESSAGE, respondentNameSchema } from "@/lib/validation/account";
 import { db } from "../db";
 import { CHANGE_PASSWORD_PATH } from "../guards";
 import { clearAttempts, clientIp, HOUR, isRateLimited, MINUTE, recordAttempt } from "../rate-limit";
@@ -14,7 +15,7 @@ import { createRespondent } from "../services/respondents";
 import { createSession, deleteCurrentSession } from "../session";
 
 const registerSchema = z.object({
-  name: z.string().trim().min(2, "Nama minimal 2 huruf").max(100, "Nama terlalu panjang"),
+  name: respondentNameSchema,
   phone: z.string().trim().min(1, "Nomor HP wajib diisi"),
   consent: z.literal("on", { error: "Centang persetujuan kebijakan privasi untuk melanjutkan" }),
 });
@@ -26,7 +27,7 @@ export async function registerRespondent(_prev: FormState, formData: FormData): 
 
   const phoneNumber = normalizeIndonesianPhone(parsed.data.phone);
   if (!phoneNumber) {
-    return { errors: { phone: ["Format nomor HP tidak valid. Contoh: 081234567890"] }, values };
+    return { errors: { phone: [INVALID_PHONE_MESSAGE] }, values };
   }
 
   const limitKey = `register:${await clientIp()}`;

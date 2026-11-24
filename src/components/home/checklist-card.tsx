@@ -1,13 +1,23 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { CalendarDays, Check } from "lucide-react";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Chip } from "@/components/ui/chip";
 import { initialFormState } from "@/lib/form";
 import { checklistEncouragement } from "@/lib/friendly";
 import { saveChecklist } from "@/server/actions/checklist";
 
-export function ChecklistCard({ items, checked }: { items: { id: string; label: string }[]; checked: string[] }) {
+export function ChecklistCard({
+  items,
+  checked,
+  historyHref,
+}: {
+  items: { id: string; label: string }[];
+  checked: string[];
+  /** Tautan ke riwayat mingguan (dipakai di Beranda). */
+  historyHref?: string;
+}) {
   const [state, action, pending] = useActionState(saveChecklist, initialFormState);
   const [selected, setSelected] = useState(() => new Set(checked));
 
@@ -80,6 +90,15 @@ export function ChecklistCard({ items, checked }: { items: { id: string; label: 
             </button>
           </div>
         </form>
+      )}
+      {historyHref && (
+        <Link
+          href={historyHref}
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-label font-semibold text-primary-700 hover:underline"
+        >
+          <CalendarDays aria-hidden className="size-5" />
+          Lihat Riwayat Mingguan
+        </Link>
       )}
     </section>
   );

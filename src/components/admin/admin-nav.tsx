@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ClipboardCheck, KeyRound, LayoutDashboard, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, ChartColumn, ClipboardCheck, KeyRound, LayoutDashboard, ListChecks, MessageCircleQuestionMark, Settings, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,11 @@ const ITEMS: Item[] = [
   { href: "/admin/responden", label: "Responden", Icon: Users, ready: true },
   { href: "/admin/evaluasi", label: "Evaluasi", Icon: ClipboardCheck, ready: true },
   { href: "/admin/edukasi", label: "Konten Edukasi", Icon: BookOpen, ready: true },
+  { href: "/admin/faq", label: "Tanya Jawab", Icon: MessageCircleQuestionMark, ready: true },
+  { href: "/admin/checklist", label: "Checklist", Icon: ListChecks, ready: true },
+  { href: "/admin/laporan", label: "Laporan", Icon: ChartColumn, ready: true },
   { href: "/admin/admin", label: "Kelola Admin", Icon: ShieldCheck, ready: true, superOnly: true },
+  { href: "/admin/pengaturan", label: "Pengaturan", Icon: Settings, ready: true, superOnly: true },
   { href: "/admin/akun", label: "Akun Saya", Icon: KeyRound, ready: true },
 ];
 

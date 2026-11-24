@@ -3,6 +3,7 @@ import { ageInMonths, localDateString, todayAsDateOnly } from "@/lib/dates";
 import { timeGreeting } from "@/lib/friendly";
 import { DANGER_SIGNS, type DangerSign } from "@/lib/safety/danger-signs";
 import { db } from "../db";
+import { VISIBLE_CHECKLIST_ITEM } from "./checklist";
 import type { SessionUser } from "../session";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -29,7 +30,7 @@ export async function getHomeData(user: SessionUser) {
 
   const [checklistItems, checklistDay, openInstrument] = await Promise.all([
     db.checklistItem.findMany({
-      where: { active: true, status: "PUBLISHED", scope: episode ? undefined : "PREVENTION" },
+      where: { ...VISIBLE_CHECKLIST_ITEM, ...(episode ? {} : { scope: "PREVENTION" }) },
       orderBy: [{ scope: "asc" }, { order: "asc" }],
       select: { id: true, label: true },
     }),

@@ -218,13 +218,17 @@ model CareLog {
 }
 
 model ChecklistItem {
-  id     String         @id @default(auto()) @map("_id") @db.ObjectId
-  label  String
-  order  Int
-  scope  ChecklistScope @default(PREVENTION) // EPISODE = hanya tampil saat episode aktif
-  kind   ContentKind    @default(GENERAL) // item perawatan = CLINICAL, wajib disetujui
-  status ContentStatus  @default(DRAFT)
-  active Boolean        @default(true)
+  id           String         @id @default(auto()) @map("_id") @db.ObjectId
+  label        String
+  order        Int
+  scope        ChecklistScope @default(PREVENTION) // EPISODE = hanya tampil saat episode aktif
+  kind         ContentKind    @default(GENERAL) // item perawatan = CLINICAL, wajib disetujui
+  status       ContentStatus  @default(DRAFT)
+  active       Boolean        @default(true)
+  // Item klinis wajib disetujui peninjau klinis sebelum terbit (src/lib/content/workflow.ts).
+  approvedById String?        @db.ObjectId
+  approvedAt   DateTime?
+  publishedAt  DateTime?
 }
 
 model ChecklistDay {
@@ -321,13 +325,17 @@ model GuidanceRule {
 }
 
 model FaqItem {
-  id       String        @id @default(auto()) @map("_id") @db.ObjectId
-  category String
-  question String
-  answer   String
-  order    Int
-  kind     ContentKind   @default(GENERAL)
-  status   ContentStatus @default(DRAFT)
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  category     String // salah satu FAQ_CATEGORIES (src/content/copy/faq.ts)
+  question     String
+  answer       String
+  order        Int // urutan di dalam kategori
+  kind         ContentKind   @default(GENERAL)
+  status       ContentStatus @default(DRAFT)
+  // Jawaban klinis wajib disetujui peninjau klinis sebelum terbit (src/lib/content/workflow.ts).
+  approvedById String?       @db.ObjectId
+  approvedAt   DateTime?
+  publishedAt  DateTime?
 }
 
 // ── Evaluasi penelitian (terpisah dari identitas) ───────

@@ -85,7 +85,7 @@ sigap-diare/
 │  │  │  │  ├─ kalkulator/  checklist/  pelacak/  pengingat/
 │  │  │  ├─ evaluasi/[phase]/
 │  │  │  ├─ faq/
-│  │  │  └─ profil/  profil/anak/[id]/  onboarding/anak/
+│  │  │  └─ profil/  profil/akun/  profil/anak/[id]/  profil/hapus-akun/  onboarding/anak/
 │  │  ├─ admin/
 │  │  │  ├─ masuk/  lupa-password/   # publik: login email + password
 │  │  │  └─ (panel)/          # wajib role ADMIN
@@ -173,7 +173,8 @@ Akun responden hanya dibuat lewat `/daftar`; tidak ada endpoint admin untuk memb
 - Login: Server Action `loginWithAccessCode` (`src/server/actions/auth.ts`). Alurnya: normalisasi → HMAC → cari `User` role `USER` → tolak bila `banned` → buat session.
 - Rate limit: 5 percobaan gagal per 15 menit per IP. Ada juga ambang global kegagalan per menit yang memicu peringatan di dashboard admin sebagai indikasi brute force.
 - Buat ulang kode (oleh admin, atau oleh pemilik dari profil): hash dan enc diganti, `accessCodeIssuedAt` diperbarui, semua session milik pengguna dicabut, dan aksi dicatat di `AuditLog`.
-- Lupa kode (`/lupa-kode`): halaman statis dengan tautan WhatsApp ke admin (nomor dari `SiteSetting` `support.whatsapp`). Admin mencari responden berdasarkan nomor HP di `/admin/responden`, memastikan identitas (misalnya pesan berasal dari nomor terdaftar), lalu memberikan kode yang ada atau membuat ulang kode. **Tidak ada endpoint publik yang mengembalikan kode akses.**
+- Lupa kode (`/lupa-kode`): halaman statis dengan tautan WhatsApp ke admin (nomor dari `SiteSetting` `support.whatsapp`, diatur Super Admin di `/admin/pengaturan`).
+- Pengaturan Website (`/admin/pengaturan`, **khusus Super Admin** karena nomor WA adalah jalur meminta kode akses): `support.whatsapp` (format wa.me `628…`), `support.contact` (teks kontak bantuan, tampil di Lupa Kode dan Tanya Jawab), `privacy.policy` (`{ version, body: blok konten, updatedAt }`; teks bawaan di `src/content/copy/privacy.ts`). `Consent.policyVersion` saat registrasi diambil dari versi yang berlaku; isi kebijakan yang berubah wajib disertai versi baru. Audit log hanya mencatat nama pengaturan yang berubah, bukan nilainya. Admin mencari responden berdasarkan nomor HP di `/admin/responden`, memastikan identitas (misalnya pesan berasal dari nomor terdaftar), lalu memberikan kode yang ada atau membuat ulang kode. **Tidak ada endpoint publik yang mengembalikan kode akses.**
 
 ### 6.3 Admin
 
@@ -313,6 +314,9 @@ model ChecklistItem {
   kind      ContentKind    @default(GENERAL)     // item perawatan = CLINICAL, wajib disetujui
   status    ContentStatus  @default(DRAFT)
   active    Boolean        @default(true)
+  approvedById String?                          // wajib terisi untuk item CLINICAL yang terbit
+  approvedAt   DateTime?
+  publishedAt  DateTime?
 }
 
 model ChecklistDay {
@@ -516,6 +520,8 @@ Catatan:
 - Usia anak dihitung dari `birthDate` di `lib/dates.ts`, tidak disimpan.
 - Kartu Progres Penanganan di beranda dihitung di `src/server/queries/home.ts` dari `CareLog` dan rencana di `DiarrheaEpisode`: total ml hari ini, hari ke-n zinc (jumlah hari berbeda dengan log `ZINC`), dan pemberian oralit terakhir. Tidak ada label status klinis yang dihitung.
 - Hapus akun: `User` dihapus → cascade ke anak, pelacak, checklist, pengingat; `Participant.userId` menjadi null sehingga data evaluasi tetap anonim. Diimplementasikan di `src/server/services/account.ts` (halaman `/profil/hapus-akun`, konfirmasi dengan mengetik HAPUS); `ActivityEvent.userId` ikut diputus (null) agar statistik penggunaan tetap ada tanpa identitas. Nomor HP yang sama dapat mendaftar lagi dan mendapat kode responden baru.
+- Ubah data akun (`/profil/akun`, AUTH-11): responden mengubah nama dan nomor HP sendiri; nomor dinormalkan dan dicek unik (juga ditangkap lewat P2002 dari partial unique index). Kode akses dan sesi tidak berubah. Dicatat sebagai `ActivityEvent` `account.update` tanpa nilai lama/baru.
+- Riwayat aktivitas di Profil (PROFILE-01, `src/server/queries/profile.ts`) dihitung dari data utama milik pengguna (`LessonProgress`, `ChecklistDay` yang berisi centang, `TrackerEntry`, `EvalAttempt` yang sudah dikirim), bukan dari `ActivityEvent`. Skor kuis tidak ditampilkan di sini.
 
 ## 8. Evaluasi dan Data Penelitian
 
@@ -535,6 +541,12 @@ Catatan:
 - Posttest hanya dapat dibuka jika attempt pretest sudah submit dan `now()` di dalam jendela posttest.
 - Laporan skor membaca `Participant.code` + `EvalAttempt` tanpa join ke `User`. Ekspor CSV skor berisi kode responden, fase, skor, dan waktu, dan tidak pernah berisi kode akses.
 - Halaman **Responden** (`/admin/responden`) menampilkan seluruh responden: nama, nomor HP, kode akses (didekripsi di server, hanya untuk role `ADMIN`), kode responden, tanggal daftar, jumlah anak, status pretest/posttest (belum/sedang/selesai), aktivitas terakhir, dan status akun. Skor tidak ditampilkan di halaman ini. Membuka halaman, menyalin, dan membuat ulang kode akses dicatat di `AuditLog`.
+
+### 8.x Laporan admin (`/admin/laporan`)
+
+- Statistik penggunaan per rentang tanggal WIB (bawaan 30 hari, maks. 366 hari) dari `ActivityEvent`; "responden aktif" = `userId` berbeda yang punya event di rentang itu.
+- Ringkasan evaluasi per kode responden (seluruh waktu): skor total Kuis Awal/Akhir versi terbaru yang dikirim, selisih bila keduanya lengkap, dan jumlah pemakaian (materi dibaca, hari checklist, catatan diare). Akun yang sudah dihapus tetap muncul dengan kodenya, tanpa data pemakaian. Rata-rata hanya statistik deskriptif.
+- Ekspor CSV `/admin/laporan/ekspor?jenis=evaluasi|aktivitas` dicatat di audit (`report.export`). Tidak ada nama, nomor HP, atau kode akses di halaman maupun file ekspor. Logika di `src/lib/report/summary.ts` (teruji unit).
 
 ## 9. Mesin Keselamatan (Tanda Bahaya)
 
@@ -588,6 +600,8 @@ DRAFT ──(admin kirim)──▶ IN_REVIEW ──(peninjau klinis setuju)─�
 - Mengubah isi konten klinis yang sudah `IN_REVIEW`/`APPROVED`/`PUBLISHED` mengembalikannya ke `DRAFT` dan menghapus persetujuan; submateri langsung hilang dari responden sampai disetujui dan diterbitkan ulang. (Rancangan awal: versi draft terpisah sementara versi terbit tetap tampil. Belum dibangun; perlu model versi.) Menarik publikasi tanpa mengubah isi (`PUBLISHED → APPROVED`) tetap menyimpan persetujuan.
 - Materi (topik) hanya bisa diterbitkan bila punya minimal satu submateri yang terlihat responden. Topik `tanda-bahaya` tidak dikelola di sini; ia diarahkan ke `/tanda-bahaya`.
 - Setiap transisi status dicatat di `AuditLog`.
+- Tanya Jawab (`/admin/faq`) memakai alur yang sama: `FaqItem` punya `approvedById`/`approvedAt`/`publishedAt`, kategori tetap dari `src/content/copy/faq.ts`, dan halaman responden hanya membaca lewat `VISIBLE_FAQ`. Panel status editor materi dan FAQ memakai komponen bersama `WorkflowPanel`.
+- Checklist Harian (`/admin/checklist`, ADMIN-06) juga memakai alur yang sama dan `WorkflowPanel`. Item dikelompokkan per `scope` (`PREVENTION` setiap hari, `EPISODE` hanya saat episode diare aktif); item `EPISODE` wajib `CLINICAL`, dan teks item tidak boleh memuat angka takaran apa pun jenisnya (`src/lib/validation/checklist.ts`). Beranda, halaman checklist, dan aksi simpan responden hanya membaca lewat `VISIBLE_CHECKLIST_ITEM` (`src/server/queries/checklist.ts`: aktif, terbit, dan bila klinis sudah disetujui). Item yang pernah dicentang di `ChecklistDay` tidak dapat dihapus (riwayat responden menyimpan id-nya); nonaktifkan atau arsipkan saja.
 - Isi materi disimpan sebagai **blok JSON** (paragraph, heading, image, callout, list, steps) yang dirender oleh komponen sendiri, sehingga tidak ada HTML mentah dari admin yang dirender (aman dari XSS). Admin menulisnya dengan format teks sederhana (`## subjudul`, `- butir`, `1. langkah`, `> penting`, `![keterangan](/path.png)`) yang diurai `src/lib/content/lesson-body.ts`.
 - Ilustrasi diunggah ke object storage lewat presigned URL; hanya `image/png|jpeg|webp|svg+xml` (SVG disanitasi) maks 2 MB. (Belum dibangun: saat ini gambar materi hanya boleh berupa path file di `public/`.)
 - Halaman edukasi dirender dinamis (butuh session untuk progres baca); `revalidatePath` tetap dipanggil setiap konten berubah.

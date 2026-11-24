@@ -6,14 +6,15 @@ import type { FormState } from "@/lib/form";
 import { logActivity } from "../audit";
 import { db } from "../db";
 import { requireRespondent } from "../guards";
+import { VISIBLE_CHECKLIST_ITEM } from "../queries/checklist";
 
 export async function saveChecklist(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireRespondent();
   const submitted = new Set(formData.getAll("item").filter((v): v is string => typeof v === "string"));
 
-  // Hanya item aktif dan terbit yang boleh disimpan.
+  // Hanya item yang terlihat responden yang boleh disimpan.
   const items = await db.checklistItem.findMany({
-    where: { active: true, status: "PUBLISHED", id: { in: [...submitted] } },
+    where: { ...VISIBLE_CHECKLIST_ITEM, id: { in: [...submitted] } },
     select: { id: true },
   });
   const checkedItems = items.map((item) => item.id);
@@ -26,5 +27,6 @@ export async function saveChecklist(_prev: FormState, formData: FormData): Promi
   });
   await logActivity(user.id, "checklist.save");
   revalidatePath("/beranda");
+  revalidatePath("/fitur/checklist");
   return { ok: true, message: `Tersimpan. ${checkedItems.length} kebiasaan sehat sudah dilakukan hari ini.` };
 }

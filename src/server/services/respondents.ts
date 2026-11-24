@@ -8,8 +8,8 @@ import {
   hashAccessCode,
 } from "@/lib/auth/access-code";
 import { db } from "../db";
+import { getPrivacyPolicy } from "../queries/settings";
 
-export const PRIVACY_POLICY_VERSION = "2026-11";
 const MAX_CODE_ATTEMPTS = 5;
 const PARTICIPANT_COUNTER = "participant";
 
@@ -33,6 +33,7 @@ function newAccessCodeFields() {
 
 /** Membuat akun responden + persetujuan + kode responden + kode akses dalam satu transaksi. */
 export async function createRespondent(name: string, phoneNumber: string) {
+  const { version: policyVersion } = await getPrivacyPolicy();
   for (let attempt = 1; ; attempt++) {
     try {
       return await db.$transaction(async (tx) => {
@@ -42,7 +43,7 @@ export async function createRespondent(name: string, phoneNumber: string) {
             phoneNumber,
             role: "USER",
             ...newAccessCodeFields(),
-            consents: { create: { policyVersion: PRIVACY_POLICY_VERSION } },
+            consents: { create: { policyVersion } },
           },
           select: { id: true },
         });

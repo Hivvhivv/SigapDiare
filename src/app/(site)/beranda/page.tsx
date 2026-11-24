@@ -123,7 +123,7 @@ export default async function HomePage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <ChecklistCard items={checklist.items} checked={checklist.checked} />
+          <ChecklistCard items={checklist.items} checked={checklist.checked} historyHref="/fitur/checklist#riwayat" />
         </div>
         <div className="hidden lg:col-span-5 lg:block">
           <DoctorCard />

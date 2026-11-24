@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { WeekHistory } from "@/components/checklist/week-history";
 import { ChecklistCard } from "@/components/home/checklist-card";
 import { Container, PageHeader } from "@/components/layout/page-header";
 import { requireRespondent } from "@/server/guards";
+import { getChecklistWeek } from "@/server/queries/checklist";
 import { getHomeData } from "@/server/queries/home";
 
 export const metadata: Metadata = { title: "Checklist Harian" };
 
-export default async function ChecklistPage() {
+export default async function ChecklistPage(props: PageProps<"/fitur/checklist">) {
   const user = await requireRespondent();
-  const data = await getHomeData(user);
+  const { minggu } = await props.searchParams;
+  const [data, week] = await Promise.all([getHomeData(user), getChecklistWeek(user, minggu)]);
 
   return (
     <Container narrow>
@@ -18,6 +21,7 @@ export default async function ChecklistPage() {
         back={{ href: "/fitur" }}
       />
       {data && <ChecklistCard items={data.checklist.items} checked={data.checklist.checked} />}
+      <WeekHistory week={week} />
     </Container>
   );
 }
