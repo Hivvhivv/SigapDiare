@@ -11,13 +11,22 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ href = "/", tagline = true }: { href?: string; tagline?: boolean }) {
+/**
+ * Logo + nama. Nama selalu satu baris. `tagline`: "sm" tampil mulai layar kecil (header tamu), "xl" hanya
+ * di layar lebar (header responden, karena berbagi tempat dengan menu), false tidak tampil.
+ * `compact`: header responden; di layar < 360 px hanya ikon yang tampil (nama tetap dibacakan lewat aria-label).
+ */
+export function Logo({ href = "/", tagline = "sm", compact }: { href?: string; tagline?: "sm" | "xl" | false; compact?: boolean }) {
   return (
-    <Link href={href} className="flex items-center gap-2.5 rounded-md" aria-label="SIGAP DIARE, ke halaman utama">
-      <LogoMark />
-      <span className="flex flex-col leading-tight">
-        <span className="text-[1.0625rem] font-extrabold tracking-tight text-primary-700">SIGAP DIARE</span>
-        {tagline && <span className="hidden text-[0.75rem] text-on-surface-variant sm:block">Sahabat Ayah Bunda</span>}
+    <Link href={href} className="flex shrink-0 items-center gap-2 rounded-md whitespace-nowrap sm:gap-2.5" aria-label="SIGAP DIARE, ke halaman utama">
+      <LogoMark className="size-9 sm:size-10" />
+      <span className={cn("flex flex-col leading-tight", compact && "max-[359px]:hidden")}>
+        <span className="text-[0.9375rem] font-extrabold tracking-tight text-primary-700 min-[400px]:text-[1.0625rem]">SIGAP DIARE</span>
+        {tagline && (
+          <span className={cn("hidden text-[0.75rem] text-on-surface-variant", tagline === "sm" ? "sm:block" : "xl:block")}>
+            Sahabat Ayah Bunda
+          </span>
+        )}
       </span>
     </Link>
   );

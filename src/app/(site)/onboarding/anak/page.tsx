@@ -14,6 +14,7 @@ export default async function ChildOnboardingPage() {
 
   return (
     <AuthCard
+      illustration="keluarga"
       title={user.activeChildId ? "Tambah Profil Anak" : "Isi Profil Si Kecil"}
       description="Data ini membantu kami menampilkan informasi yang sesuai usia si kecil."
     >

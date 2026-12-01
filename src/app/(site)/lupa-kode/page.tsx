@@ -15,6 +15,7 @@ export default async function ForgotCodePage() {
 
   return (
     <AuthCard
+      illustration="tanya-jawab"
       title="Lupa Kode Akses?"
       description="Hubungi admin SIGAP DIARE dan sebutkan nama serta nomor HP yang dipakai saat mendaftar."
     >

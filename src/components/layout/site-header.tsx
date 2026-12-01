@@ -11,17 +11,17 @@ export type HeaderUser = { name: string; dueReminders: number } | null;
 export function SiteHeader({ user }: { user: HeaderUser }) {
   return (
     <header className="sticky top-0 z-30 print:hidden border-b border-outline-variant/60 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.06)]">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-3 px-4 lg:h-[72px] lg:px-8">
-        <Logo href={user ? "/beranda" : "/"} />
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-2 px-4 sm:gap-3 lg:h-[72px] lg:px-8">
+        <Logo href={user ? "/beranda" : "/"} tagline={user ? "xl" : "sm"} compact={!!user} />
         {user && <DesktopNavLinks />}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Link
             href="/tanda-bahaya"
-            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-danger-border bg-danger-soft px-3 text-[0.9375rem] font-semibold text-danger-strong hover:bg-danger-muted lg:px-4"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full whitespace-nowrap border border-danger-border bg-danger-soft px-2.5 text-[0.9375rem] sm:px-3 font-semibold text-danger-strong hover:bg-danger-muted lg:px-4"
           >
             <Siren aria-hidden className="size-5" />
-            <span className="lg:hidden">Bahaya</span>
-            <span className="hidden lg:inline">Tanda Bahaya</span>
+            <span className="xl:hidden">Bahaya</span>
+            <span className="hidden xl:inline">Tanda Bahaya</span>
           </Link>
           {user ? (
             <>
@@ -62,7 +62,7 @@ function UserMenu({ name }: { name: string }) {
         <span className="flex size-9 items-center justify-center rounded-full bg-primary-100 text-[0.875rem] font-bold text-primary-800">
           {initials(name)}
         </span>
-        <span className="hidden flex-col text-left leading-tight lg:flex">
+        <span className="hidden flex-col text-left leading-tight xl:flex">
           <span className="max-w-32 truncate text-[0.9375rem] font-semibold">{name}</span>
           <span className="text-[0.75rem] text-on-surface-variant">Lihat profil</span>
         </span>

@@ -13,6 +13,7 @@ export default async function RegisterPage() {
 
   return (
     <AuthCard
+      illustration="keluarga"
       title="Daftar Akun"
       description="Untuk ayah, bunda, atau pengasuh si kecil. Cukup isi nama dan nomor HP, lalu Anda akan mendapat kode akses 8 angka untuk masuk."
     >

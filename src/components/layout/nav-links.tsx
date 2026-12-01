@@ -14,7 +14,8 @@ export function DesktopNavLinks() {
   const pathname = usePathname();
   return (
     <nav aria-label="Menu utama" className="hidden items-center gap-1 lg:flex">
-      {MAIN_NAV.map(({ href, label }) => {
+      {/* 1024–1279 px: label pendek agar menu muat satu baris; label lengkap mulai xl. */}
+      {MAIN_NAV.map(({ href, label, shortLabel }) => {
         const active = isActive(pathname, href);
         return (
           <Link
@@ -22,11 +23,12 @@ export function DesktopNavLinks() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-full px-4 py-2 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors",
+              "rounded-full px-3 py-2 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors xl:px-4",
               active ? "bg-primary-600 text-white" : "text-on-surface-variant hover:bg-surface-container",
             )}
           >
-            {label}
+            <span className="xl:hidden">{shortLabel}</span>
+            <span className="hidden xl:inline">{label}</span>
           </Link>
         );
       })}

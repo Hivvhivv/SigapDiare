@@ -280,6 +280,8 @@ Seluruh kartu yang dapat diklik memiliki area klik penuh dan state hover `surfac
 
 **Header (mobile)**: tinggi 56 px. Kiri: logo. Kanan: tombol Tanda Bahaya ringkas (ikon + "Bahaya"), lonceng, avatar.
 
+**Isi header tidak boleh terpecah ke dua baris** (nama logo, tombol, menu memakai `whitespace-nowrap`). Agar muat: menu, tombol "Tanda Bahaya", nama akun, dan tagline logo (header responden) memakai versi pendek/disembunyikan di 1024–1279 px dan tampil lengkap mulai 1280 px; di HP responden < 360 px logo hanya ikon.
+
 **Bottom navigation (mobile < 1024 px)**: wadah pill `surface-container` mengambang 12 px dari bawah, 5 item: Beranda, Edukasi, Fitur, Evaluasi, FAQ (Profil lewat avatar di header). Item aktif: lingkaran 40 px `primary-600` dengan ikon putih fill. **Label teks wajib tampil di bawah setiap ikon** (13 px) untuk pengguna dengan literasi digital rendah.
 
 **Footer** (halaman responden dan halaman publik; tidak tampil di area admin):
@@ -551,8 +553,12 @@ Penyesuaian keselamatan dari mockup (wajib):
 
 **Implementasi (gaya mockup visual):**
 
-- **Slot ilustrasi** `<Illustration name="…">` (`src/components/illustrations/illustration.tsx`): memakai `public/illustrations/<nama>.webp|png|jpg|svg` bila ada, bila tidak tampil SVG pengganti. Nama slot: `keluarga`, `edukasi`, `fitur`, `tanda-bahaya`, `catatan`, `kuis`, `tanya-jawab`. Spesifikasi file ada di `public/illustrations/README.md`. Pada produksi, file baru baru terlayani setelah build ulang.
-- **Latar pemandangan** `<SceneDecor tone>` (awan, bukit, rumah kecil, kilau, hati) untuk hero; nada `sky` (umum), `mint` (catatan), `sunny` (kuis), `warm` (tanda bahaya: merah muda lembut, tidak menakutkan).
+- **Slot ilustrasi** `<Illustration name="…">` (`src/components/illustrations/illustration.tsx`): memakai `public/illustrations/<nama>.webp|png|jpg|svg` bila ada, bila tidak tampil SVG bawaan (`scenes.tsx`, dirangkai dari tokoh di `parts.tsx`: bunda berkerudung/tidak, ayah, balita, bidan; warna kulit beragam). Nama slot dan spesifikasi file ada di `public/illustrations/README.md`. Pada produksi, file baru baru terlayani setelah build ulang.
+- Prop `decorative` untuk gambar di kartu yang judulnya sudah menjelaskan isi (alt kosong, tidak dibacakan pembaca layar). Gambar hero tetap punya alt.
+- **Pemakaian:** hero halaman (lewat `PageHeader`), sampul kartu topik Edukasi, kartu Fitur, kartu pilar dan ajakan di halaman awal, bagian atas `AuthCard` (Masuk, Daftar, Lupa Kode, Onboarding).
+- **Hero di HP:** gambar di bawah teks, berdiri di atas bukit. Halaman Tanda Bahaya (`tone="warm"`) tidak menampilkan gambar di HP agar daftar tanda bahaya tampil lebih dulu.
+- Ilustrasi tidak memuat angka takaran, obat, maupun simbol Palang Merah (Puskesmas memakai tanda plus toska).
+- **Latar pemandangan** `<SceneDecor tone>` (awan, kilau, bukit) untuk hero; setiap hiasan berukuran tetap dan menempel di tepi sehingga tidak membesar menimpa teks di layar sempit; nada `sky` (umum), `mint` (catatan), `sunny` (kuis), `warm` (tanda bahaya: merah muda lembut, tidak menakutkan).
 - **Header hero**: `<PageHeader illustration="…" tone="…">` menampilkan judul besar + ilustrasi di kanan pada kartu berlatar warna.
 - **Warna aksen fitur** (`src/components/ui/icon-bubble.tsx`): setiap fitur punya warna pastel sendiri (biru, hijau, merah muda, merah untuk Tanda Bahaya, ungu, kuning, oranye, toska) dengan ikon dalam bulatan bergradasi (`IconBubble`). Pemetaan fitur → warna: `FEATURE_TONE` di `quick-access.tsx`.
 - Tombol ajakan utama di halaman awal memakai varian `sunny` (kuning, teks gelap).

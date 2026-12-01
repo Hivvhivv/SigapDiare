@@ -4,19 +4,40 @@ import path from "node:path";
 import Image from "next/image";
 import type { ComponentType } from "react";
 import { cn } from "@/lib/utils";
-import { FamilyIllustration } from "./family";
-import { BookSpot, ChatSpot, ClipboardSpot, PhoneSpot, WarningSpot } from "./spots";
+import {
+  ChartScene,
+  ChecklistScene,
+  ClinicScene,
+  ConsultScene,
+  FamilyScene,
+  FeedingScene,
+  GermsScene,
+  HandwashScene,
+  MeasureScene,
+  PhoneScene,
+  QuizScene,
+  ReadingScene,
+  ReminderScene,
+  WelcomeScene,
+} from "./scenes";
 
 // Slot ilustrasi. Bila public/illustrations/<nama>.(webp|png|jpg|svg) ada, gambar itu yang tampil;
 // bila belum, tampil SVG pengganti. Daftar nama & ukuran: public/illustrations/README.md.
 const SLOTS = {
-  keluarga: { alt: "Ilustrasi orang tua memeluk si kecil", Fallback: FamilyIllustration },
-  edukasi: { alt: "Ilustrasi buku edukasi kesehatan anak", Fallback: BookSpot },
-  fitur: { alt: "Ilustrasi orang tua memakai aplikasi di ponsel", Fallback: PhoneSpot },
-  "tanda-bahaya": { alt: "Ilustrasi peringatan tanda bahaya", Fallback: WarningSpot },
-  catatan: { alt: "Ilustrasi papan catatan kondisi anak", Fallback: ClipboardSpot },
-  kuis: { alt: "Ilustrasi lembar kuis", Fallback: ClipboardSpot },
-  "tanya-jawab": { alt: "Ilustrasi tanya jawab", Fallback: ChatSpot },
+  keluarga: { alt: "Ilustrasi bunda menggendong si kecil di rumah", Fallback: FamilyScene },
+  edukasi: { alt: "Ilustrasi bunda membacakan buku untuk si kecil", Fallback: ReadingScene },
+  fitur: { alt: "Ilustrasi ayah memakai aplikasi di ponsel", Fallback: PhoneScene },
+  "tanda-bahaya": { alt: "Ilustrasi bunda membawa si kecil ke Puskesmas", Fallback: ClinicScene },
+  catatan: { alt: "Ilustrasi papan catatan kondisi anak", Fallback: ChartScene },
+  kuis: { alt: "Ilustrasi lembar kuis", Fallback: QuizScene },
+  "tanya-jawab": { alt: "Ilustrasi bunda bertanya kepada bidan", Fallback: ConsultScene },
+  "mengenal-diare": { alt: "Ilustrasi kaca pembesar dan kuman", Fallback: GermsScene },
+  pencegahan: { alt: "Ilustrasi mencuci tangan dengan sabun", Fallback: HandwashScene },
+  penanganan: { alt: "Ilustrasi bunda memberi minum si kecil", Fallback: FeedingScene },
+  pengingat: { alt: "Ilustrasi jam weker dan kalender", Fallback: ReminderScene },
+  checklist: { alt: "Ilustrasi daftar kebiasaan bersih di rumah", Fallback: ChecklistScene },
+  "panduan-takaran": { alt: "Ilustrasi gelas minum dan sendok", Fallback: MeasureScene },
+  sambut: { alt: "Ilustrasi bunda melambai sambil memegang ponsel", Fallback: WelcomeScene },
 } satisfies Record<string, { alt: string; Fallback: ComponentType<{ className?: string }> }>;
 
 export type IllustrationName = keyof typeof SLOTS;
@@ -28,14 +49,25 @@ function findFile(name: string) {
   return EXTENSIONS.map((ext) => `${name}.${ext}`).find((file) => existsSync(path.join(DIR, file))) ?? null;
 }
 
-export function Illustration({ name, className, priority }: { name: IllustrationName; className?: string; priority?: boolean }) {
+/** `decorative`: hiasan di samping teks yang sudah menjelaskan isinya, tidak dibacakan pembaca layar. */
+export function Illustration({
+  name,
+  className,
+  priority,
+  decorative,
+}: {
+  name: IllustrationName;
+  className?: string;
+  priority?: boolean;
+  decorative?: boolean;
+}) {
   const slot = SLOTS[name];
   const file = findFile(name);
   if (file) {
     return (
       <Image
         src={`/illustrations/${file}`}
-        alt={slot.alt}
+        alt={decorative ? "" : slot.alt}
         width={800}
         height={600}
         priority={priority}
@@ -47,7 +79,7 @@ export function Illustration({ name, className, priority }: { name: Illustration
   }
   const { Fallback } = slot;
   return (
-    <div role="img" aria-label={slot.alt} className={className}>
+    <div {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": slot.alt })} className={className}>
       <Fallback />
     </div>
   );

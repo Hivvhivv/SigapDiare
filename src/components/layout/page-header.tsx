@@ -47,20 +47,22 @@ export function PageHeader({
 }) {
   if (illustration) {
     return (
-      <div
-        className={cn(
-          "relative isolate mb-8 flex items-end gap-4 overflow-hidden rounded-xl border bg-linear-to-b p-5 pb-10 sm:p-6 sm:pb-12 lg:p-8 lg:pb-14",
-          HERO_BG[tone],
-        )}
-      >
+      <div className={cn("relative isolate mb-8 flex flex-col gap-3 overflow-hidden rounded-xl border bg-linear-to-b p-5 pb-6 sm:p-6 lg:p-8", HERO_BG[tone])}>
         <SceneDecor tone={tone} />
-        <div className="flex min-w-0 flex-1 flex-col gap-3 self-center">
-          {back && <BackLink back={back} />}
-          <h1 className="text-h1 font-extrabold text-primary-800 lg:text-display-lg">{title}</h1>
-          {description && <p className="max-w-prose text-body-lg text-on-surface">{description}</p>}
-          {children}
+        {back && <BackLink back={back} />}
+        <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-6">
+          <div className="flex min-w-0 flex-1 flex-col gap-3 self-stretch sm:self-center sm:pb-10 lg:pb-12">
+            <h1 className="text-h1 font-extrabold text-primary-800 lg:text-display-lg">{title}</h1>
+            {description && <p className="max-w-prose text-body-lg text-on-surface">{description}</p>}
+            {children}
+          </div>
+          {/* Di HP gambar berdiri di atas bukit, di bawah teks. Halaman tanda bahaya: info lebih dulu, tanpa gambar di HP. */}
+          <Illustration
+            name={illustration}
+            priority
+            className={cn("w-52 shrink-0 sm:w-56 lg:w-80", tone === "warm" && "max-sm:hidden")}
+          />
         </div>
-        <Illustration name={illustration} className="w-28 shrink-0 sm:w-40 lg:w-56" />
       </div>
     );
   }
