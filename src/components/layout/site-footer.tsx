@@ -4,9 +4,10 @@ import { EMERGENCY_NUMBER } from "@/content/copy/danger";
 import { FOOTER_LINKS, TAGLINE } from "@/content/copy/site";
 import { Logo } from "./logo";
 
+// Kolom tautan hanya di desktop; di HP/tablet menu yang sama sudah ada di tab bar bawah.
 function FooterColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
-    <div>
+    <div className="hidden lg:block">
       <h2 className="mb-3 text-label font-bold">{title}</h2>
       <ul className="flex flex-col gap-2">
         {links.map((link) => (
@@ -23,8 +24,8 @@ function FooterColumn({ title, links }: { title: string; links: { href: string; 
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-outline-variant bg-surface print:hidden">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-8 lg:py-16">
+    <footer className="mt-10 border-t lg:mt-16 border-outline-variant bg-surface print:hidden">
+      <div className="mx-auto grid max-w-[1200px] gap-6 px-4 py-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:px-8 lg:py-16">
         <div className="flex flex-col gap-3">
           <Logo tagline={false} />
           <p className="text-caption text-on-surface-variant">{TAGLINE}</p>

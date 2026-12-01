@@ -286,7 +286,8 @@ Seluruh kartu yang dapat diklik memiliki area klik penuh dan state hover `surfac
 
 **Footer** (halaman responden dan halaman publik; tidak tampil di area admin):
 
-- Latar `surface`, border atas `outline-variant`, padding vertikal 48 px (desktop 64 px). Di mobile beri padding bawah tambahan agar tidak tertutup bottom nav.
+- Latar `surface`, border atas `outline-variant`, padding vertikal 32 px (desktop 64 px). Di mobile beri padding bawah tambahan agar tidak tertutup bottom nav.
+- **Di bawah 1024 px footer ringkas**: hanya logo + catatan medis, kartu Layanan Darurat, bar bawah, dan Login Admin. Kolom tautan Edukasi/Fitur hanya di desktop karena menu yang sama sudah ada di tab bar.
 - 4 kolom desktop, 2 kolom tablet, bertumpuk di mobile:
   1. Logo + deskripsi singkat SIGAP DIARE + catatan "Materi mengacu pada pedoman kesehatan dan ditinjau tenaga kesehatan".
   2. **Edukasi & Penanganan**: Mengenal Diare, Pencegahan Diare, Panduan LINTAS DIARE, Gejala & Tanda Bahaya.
@@ -297,6 +298,8 @@ Seluruh kartu yang dapat diklik memiliki area klik penuh dan state hover `surfac
 - Jangan menampilkan logo Kemenkes atau instansi lain tanpa izin tertulis.
 
 **Breadcrumb / Back**: setiap halaman di bawah level pertama memiliki tombol kembali (`arrow_back` + teks "Kembali") di kiri atas.
+
+**Tombol aksi pada kartu daftar** (mis. Pengingat): di baris bawah kartu, ikon + teks pendek (Ubah, Matikan/Nyalakan, Hapus), bukan ikon saja, agar jelas bagi pengguna dengan literasi digital rendah dan judul kartu tidak terjepit.
 
 ### 6.9 DangerAlert (komponen keselamatan)
 
@@ -556,7 +559,8 @@ Penyesuaian keselamatan dari mockup (wajib):
 - **Slot ilustrasi** `<Illustration name="…">` (`src/components/illustrations/illustration.tsx`): memakai `public/illustrations/<nama>.webp|png|jpg|svg` bila ada, bila tidak tampil SVG bawaan (`scenes.tsx`, dirangkai dari tokoh di `parts.tsx`: bunda berkerudung/tidak, ayah, balita, bidan; warna kulit beragam). Nama slot dan spesifikasi file ada di `public/illustrations/README.md`. Pada produksi, file baru baru terlayani setelah build ulang.
 - Prop `decorative` untuk gambar di kartu yang judulnya sudah menjelaskan isi (alt kosong, tidak dibacakan pembaca layar). Gambar hero tetap punya alt.
 - **Pemakaian:** hero halaman (lewat `PageHeader`), sampul kartu topik Edukasi, kartu Fitur, kartu pilar dan ajakan di halaman awal, bagian atas `AuthCard` (Masuk, Daftar, Lupa Kode, Onboarding).
-- **Hero di HP:** gambar di bawah teks, berdiri di atas bukit. Halaman Tanda Bahaya (`tone="warm"`) tidak menampilkan gambar di HP agar daftar tanda bahaya tampil lebih dulu.
+- **Hero di HP:** gambar di bawah teks, berdiri di atas bukit. Halaman alat/formulir (Pengingat, Checklist, Panduan Takaran) memakai `PageHeader compact`: di HP gambar kecil di samping judul agar formulir tidak terdorong jauh ke bawah.
+- **Keadaan kosong** memakai `<EmptyState illustration>` (`src/components/illustrations/empty-state.tsx`) atau `<ComingSoon illustration>`: ilustrasi kecil + teks + ajakan. Jangan pakai gambar yang sama dengan hero tepat di atasnya. Halaman Tanda Bahaya (`tone="warm"`) tidak menampilkan gambar di HP agar daftar tanda bahaya tampil lebih dulu.
 - Ilustrasi tidak memuat angka takaran, obat, maupun simbol Palang Merah (Puskesmas memakai tanda plus toska).
 - **Latar pemandangan** `<SceneDecor tone>` (awan, kilau, bukit) untuk hero; setiap hiasan berukuran tetap dan menempel di tepi sehingga tidak membesar menimpa teks di layar sempit; nada `sky` (umum), `mint` (catatan), `sunny` (kuis), `warm` (tanda bahaya: merah muda lembut, tidak menakutkan).
 - **Header hero**: `<PageHeader illustration="…" tone="…">` menampilkan judul besar + ilustrasi di kanan pada kartu berlatar warna.

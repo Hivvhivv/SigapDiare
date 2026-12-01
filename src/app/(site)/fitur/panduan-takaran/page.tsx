@@ -19,7 +19,7 @@ export default async function GuidancePage() {
 
   return (
     <Container narrow>
-      <PageHeader title="Panduan Takaran" description={GUIDANCE_INTRO} back={{ href: "/fitur" }} />
+      <PageHeader title="Panduan Takaran" description={GUIDANCE_INTRO} back={{ href: "/fitur" }} illustration="panduan-takaran" compact />
       <div className="flex flex-col gap-6">
         {/* CALC-05: disclaimer permanen, tampil sebelum formulir. */}
         <Callout variant="disclaimer">{GUIDANCE_DISCLAIMER}</Callout>

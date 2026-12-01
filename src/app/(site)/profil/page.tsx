@@ -2,12 +2,15 @@ import { ArrowLeftRight, BookOpen, ChevronRight, ClipboardCheck, FileText, KeyRo
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RevealCode } from "@/components/access-code/reveal-code";
-import { Container, PageHeader } from "@/components/layout/page-header";
+import { ChildAvatar } from "@/components/child/child-avatar";
+import { SceneDecor } from "@/components/illustrations/scene";
+import { Container } from "@/components/layout/page-header";
 import { ButtonLink } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { ageInMonths, formatAge, formatDateId, formatDateTimeId, todayAsDateOnly } from "@/lib/dates";
 import { PHASE_FRIENDLY_LABEL } from "@/lib/eval/window";
 import { formatPhone } from "@/lib/phone";
+import { initials } from "@/lib/utils";
 import { logout } from "@/server/actions/auth";
 import { db } from "@/server/db";
 import { requireRespondent } from "@/server/guards";
@@ -70,37 +73,36 @@ export default async function ProfilePage() {
 
   return (
     <Container narrow>
-      <PageHeader title="Profil Saya" />
-
-      <section className="mb-6 rounded-xl border border-outline-variant bg-surface p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-h3 font-bold">Data Orang Tua / Pengasuh</h2>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-label font-semibold text-on-surface-variant hover:bg-surface-container"
-            >
-              <LogOut aria-hidden className="size-5" />
-              Keluar
-            </button>
-          </form>
-        </div>
-        <dl className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <dt className="text-caption text-on-surface-variant">Nama</dt>
-            <dd className="text-body font-semibold">{user.name}</dd>
-          </div>
-          <div>
-            <dt className="text-caption text-on-surface-variant">Nomor HP</dt>
-            <dd className="text-body font-semibold">{user.phoneNumber ? formatPhone(user.phoneNumber) : "–"}</dd>
-          </div>
-          {account.participants[0] && (
-            <div>
-              <dt className="text-caption text-on-surface-variant">Nomor Peserta</dt>
-              <dd className="text-body font-semibold">{account.participants[0].code}</dd>
+      {/* Kepala profil: data orang tua/pengasuh. */}
+      <section
+        aria-labelledby="profile-title"
+        className="relative isolate mb-6 flex items-center gap-4 overflow-hidden rounded-xl border border-primary-100 bg-linear-to-b from-secondary-100 via-primary-50 to-surface p-5 pb-12 sm:p-6 sm:pb-14"
+      >
+        <SceneDecor />
+        <span
+          aria-hidden
+          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-600 text-h3 font-bold text-white ring-4 ring-white sm:size-20 sm:text-h2"
+        >
+          {initials(user.name)}
+        </span>
+        <div className="min-w-0">
+          <p className="text-eyebrow font-bold tracking-[0.08em] text-primary-700 uppercase">Profil Saya</p>
+          <h1 id="profile-title" className="text-h2 font-extrabold break-words text-primary-800">
+            {user.name}
+          </h1>
+          <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-body">
+            <div className="flex gap-1">
+              <dt className="sr-only">Nomor HP</dt>
+              <dd>{user.phoneNumber ? formatPhone(user.phoneNumber) : "–"}</dd>
             </div>
-          )}
-        </dl>
+            {account.participants[0] && (
+              <div className="flex gap-1">
+                <dt className="text-on-surface-variant">No. Peserta</dt>
+                <dd className="font-semibold">{account.participants[0].code}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
       </section>
 
       <section className="mb-6 rounded-xl border border-outline-variant bg-surface p-6">
@@ -115,11 +117,14 @@ export default async function ProfilePage() {
       <section className="mb-6 rounded-xl border border-outline-variant bg-surface p-6">
         <h2 className="mb-3 text-h3 font-bold">Profil Anak</h2>
         {activeChild ? (
-          <p className="mb-4 flex flex-wrap items-center gap-2 text-body">
-            <span className="font-semibold">{activeChild.nickname}</span>
-            <span className="text-on-surface-variant">· {formatAge(ageInMonths(activeChild.birthDate, today))}</span>
-            <Chip tone="success">Anak Aktif</Chip>
-          </p>
+          <div className="mb-4 flex items-center gap-3">
+            <ChildAvatar avatarKey={activeChild.avatarKey} nickname={activeChild.nickname} decorative />
+            <p className="flex flex-wrap items-center gap-2 text-body">
+              <span className="font-semibold">{activeChild.nickname}</span>
+              <span className="text-on-surface-variant">· {formatAge(ageInMonths(activeChild.birthDate, today))}</span>
+              <Chip tone="success">Anak Aktif</Chip>
+            </p>
+          </div>
         ) : (
           <p className="mb-4 text-body text-on-surface-variant">Belum ada profil anak.</p>
         )}
@@ -174,6 +179,16 @@ export default async function ProfilePage() {
           <ChevronRight aria-hidden className="size-5" />
         </Link>
       </section>
+
+      <form action={logout} className="mt-6">
+        <button
+          type="submit"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-outline-variant bg-surface text-label font-semibold text-on-surface hover:bg-surface-container"
+        >
+          <LogOut aria-hidden className="size-5" />
+          Keluar
+        </button>
+      </form>
     </Container>
   );
 }

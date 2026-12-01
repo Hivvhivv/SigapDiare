@@ -37,7 +37,7 @@ export function QuickAccess() {
               >
                 <IconBubble Icon={Icon} tone={tone} />
                 <span className={cn("text-label font-semibold", danger && "text-danger-strong")}>{title}</span>
-                <span className="line-clamp-2 text-[0.875rem] leading-5 text-on-surface-variant">{description}</span>
+                <span className="line-clamp-2 text-caption text-on-surface-variant">{description}</span>
               </Link>
             </li>
           );

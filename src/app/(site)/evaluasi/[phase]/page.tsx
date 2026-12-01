@@ -29,7 +29,7 @@ export default async function EvaluationPhasePage(props: PageProps<"/evaluasi/[p
     return (
       <Container narrow>
         <PageHeader title={label} back={back} />
-        <ComingSoon title={`${label} belum dibuka`} description="Kuis ini belum dibuka. Nanti akan diberi tahu oleh peneliti atau kader." />
+        <ComingSoon illustration="kuis" title={`${label} belum dibuka`} description="Kuis ini belum dibuka. Nanti akan diberi tahu oleh peneliti atau kader." />
       </Container>
     );
   }

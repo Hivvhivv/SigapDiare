@@ -19,6 +19,9 @@ export default async function ChecklistPage(props: PageProps<"/fitur/checklist">
         title="Checklist Pencegahan Harian"
         description="Centang kebiasaan sehat yang sudah dilakukan hari ini. Checklist dimulai baru setiap hari."
         back={{ href: "/fitur" }}
+        illustration="checklist"
+        tone="mint"
+        compact
       />
       {data && <ChecklistCard items={data.checklist.items} checked={data.checklist.checked} />}
       <WeekHistory week={week} />

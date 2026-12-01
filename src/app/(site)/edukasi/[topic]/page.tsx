@@ -3,10 +3,17 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { DangerLink } from "@/components/education/danger-link";
 import { ComingSoon } from "@/components/layout/coming-soon";
+import type { IllustrationName } from "@/components/illustrations/illustration";
 import { Container, PageHeader } from "@/components/layout/page-header";
 import { ButtonLink } from "@/components/ui/button";
 import { requireRespondent } from "@/server/guards";
 import { DANGER_TOPIC_SLUG, getTopicForReader } from "@/server/queries/content";
+
+const TOPIC_ILLUSTRATION: Record<string, IllustrationName> = {
+  "mengenal-diare": "mengenal-diare",
+  pencegahan: "pencegahan",
+  penanganan: "penanganan",
+};
 
 export default async function TopicPage(props: PageProps<"/edukasi/[topic]">) {
   const user = await requireRespondent();
@@ -21,7 +28,13 @@ export default async function TopicPage(props: PageProps<"/edukasi/[topic]">) {
 
   return (
     <Container narrow>
-      <PageHeader title={topic.title} description={topic.summary} back={{ href: "/edukasi", label: "Semua Materi" }} />
+      <PageHeader
+        title={topic.title}
+        description={topic.summary}
+        back={{ href: "/edukasi", label: "Semua Materi" }}
+        illustration={TOPIC_ILLUSTRATION[slug] ?? "edukasi"}
+        tone={slug === "pencegahan" || slug === "penanganan" ? "mint" : "sky"}
+      />
       {topic.status !== "PUBLISHED" ? (
         <ComingSoon
           title={topic.kind === "CLINICAL" ? "Materi sedang ditinjau" : "Materi sedang disiapkan"}

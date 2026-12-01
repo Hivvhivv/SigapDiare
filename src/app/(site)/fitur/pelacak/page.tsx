@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ConfirmSubmit } from "@/components/admin/eval/confirm-submit";
 import { Container, PageHeader } from "@/components/layout/page-header";
 import { DangerAlert } from "@/components/safety/danger-alert";
+import { EmptyState } from "@/components/illustrations/empty-state";
 import { CareLogForm } from "@/components/tracker/care-log-form";
 import { StoolChart } from "@/components/tracker/stool-chart";
 import { Button, ButtonLink, buttonClass } from "@/components/ui/button";
@@ -134,7 +135,6 @@ export default async function TrackerPage(props: PageProps<"/fitur/pelacak">) {
             </div>
 
             <div className="rounded-lg bg-surface p-4">
-              <h3 className="mb-3 text-label font-semibold">Catat oralit / cairan</h3>
               <CareLogForm defaultGivenAt={nowJakartaLocalInput()} />
               {episode.todayLogs.length > 0 && (
                 <ul className="mt-4 flex flex-col gap-1 border-t border-outline-variant pt-3 text-caption text-on-surface-variant">
@@ -183,9 +183,9 @@ export default async function TrackerPage(props: PageProps<"/fitur/pelacak">) {
             Riwayat catatan
           </h2>
           {entries.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-outline-variant p-6 text-center text-body text-on-surface-variant">
-              Belum ada catatan. Tekan &ldquo;Catat Kondisi Sekarang&rdquo; bila {child.nickname} BAB lebih sering atau lebih cair dari biasanya.
-            </p>
+            <EmptyState illustration="catatan" title="Belum ada catatan">
+              Tekan &ldquo;Catat Kondisi Sekarang&rdquo; bila {child.nickname} BAB lebih sering atau lebih cair dari biasanya.
+            </EmptyState>
           ) : (
             [...byDay].map(([dayKey, dayEntries]) => (
               <div key={dayKey} className="flex flex-col gap-2">

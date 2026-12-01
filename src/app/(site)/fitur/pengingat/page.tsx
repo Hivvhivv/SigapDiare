@@ -9,6 +9,7 @@ import { Callout } from "@/components/ui/callout";
 import { Chip } from "@/components/ui/chip";
 import { REMINDER_INTRO, REMINDER_REPEAT_LABEL, REMINDER_TEMPLATES } from "@/content/copy/reminder";
 import { formatDateTimeId } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import { reminderAction } from "@/server/actions/reminder";
 import { requireRespondent } from "@/server/guards";
 import { listReminders } from "@/server/queries/reminders";
@@ -18,7 +19,8 @@ export const metadata: Metadata = { title: "Pengingat" };
 
 type Reminder = Awaited<ReturnType<typeof listReminders>>["due"][number];
 
-const iconButton = "flex size-11 items-center justify-center rounded-full hover:bg-surface-container";
+// Tombol aksi kartu: ikon + teks agar jelas bagi pengguna yang kurang akrab dengan ikon.
+const actionButton = "inline-flex h-11 items-center gap-1.5 rounded-full px-2.5 text-label font-semibold hover:bg-surface-container";
 
 export default async function RemindersPage(props: PageProps<"/fitur/pengingat">) {
   const user = await requireRespondent();
@@ -29,7 +31,7 @@ export default async function RemindersPage(props: PageProps<"/fitur/pengingat">
 
   return (
     <Container narrow>
-      <PageHeader title="Pengingat SIGAP" description={REMINDER_INTRO} back={{ href: "/fitur" }} />
+      <PageHeader title="Pengingat SIGAP" description={REMINDER_INTRO} back={{ href: "/fitur" }} illustration="pengingat" tone="sunny" compact />
       <div className="flex flex-col gap-6">
         {search.tersimpan && <Callout variant="success">Pengingat tersimpan.</Callout>}
 
@@ -100,11 +102,11 @@ function Group({
               key={reminder.id}
               className={
                 tone === "due"
-                  ? "flex flex-wrap items-center gap-3 rounded-lg border-2 border-warning-border bg-warning-soft p-4"
-                  : "flex flex-wrap items-center gap-3 rounded-lg border border-outline-variant bg-surface p-4"
+                  ? "flex flex-col gap-3 rounded-lg border-2 border-warning-border bg-warning-soft p-4"
+                  : "flex flex-col gap-3 rounded-lg border border-outline-variant bg-surface p-4"
               }
             >
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0">
                 <p className="mb-1 flex flex-wrap gap-1">
                   {tone === "due" && (
                     <Chip tone="warning">
@@ -124,7 +126,7 @@ function Group({
                     : `${reminder.repeat === "DAILY" ? "Berikutnya" : "Jadwal"} ${formatDateTimeId(reminder.dueAt, timeZone)} WIB`}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="-mx-1 -mb-1 flex flex-wrap items-center gap-1 border-t border-outline-variant/70 pt-2">
                 {tone === "due" && (
                   <form action={reminderAction}>
                     <input type="hidden" name="reminderId" value={reminder.id} />
@@ -138,8 +140,9 @@ function Group({
                     </button>
                   </form>
                 )}
-                <Link href={`/fitur/pengingat/${reminder.id}`} aria-label={`Ubah: ${reminder.title}`} className={iconButton}>
+                <Link href={`/fitur/pengingat/${reminder.id}`} aria-label={`Ubah: ${reminder.title}`} className={cn(actionButton, "text-primary-700")}>
                   <PenLine aria-hidden className="size-5" />
+                  Ubah
                 </Link>
                 {!finished && (
                   <form action={reminderAction}>
@@ -147,11 +150,11 @@ function Group({
                     <input type="hidden" name="op" value="toggle" />
                     <button
                       type="submit"
-                      aria-label={`${reminder.active ? "Nonaktifkan" : "Aktifkan"}: ${reminder.title}`}
-                      title={reminder.active ? "Nonaktifkan" : "Aktifkan"}
-                      className={iconButton}
+                      aria-label={`${reminder.active ? "Matikan" : "Nyalakan"}: ${reminder.title}`}
+                      className={cn(actionButton, "text-on-surface-variant")}
                     >
                       {reminder.active ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
+                      {reminder.active ? "Matikan" : "Nyalakan"}
                     </button>
                   </form>
                 )}
@@ -161,9 +164,10 @@ function Group({
                   <ConfirmSubmit
                     message={`Hapus pengingat "${reminder.title}"?`}
                     aria-label={`Hapus: ${reminder.title}`}
-                    className="flex size-11 items-center justify-center rounded-full text-danger hover:bg-danger-soft"
+                    className="inline-flex h-11 items-center gap-1.5 rounded-full px-2.5 text-label font-semibold text-danger-strong hover:bg-danger-soft"
                   >
                     <Trash2 aria-hidden className="size-5" />
+                    Hapus
                   </ConfirmSubmit>
                 </form>
               </div>

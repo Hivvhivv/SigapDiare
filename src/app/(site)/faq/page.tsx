@@ -1,6 +1,7 @@
 import { ChevronDown, MessageCircle, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EmptyState } from "@/components/illustrations/empty-state";
 import { Container, PageHeader } from "@/components/layout/page-header";
 import { buttonClass } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -60,7 +61,7 @@ export default async function FaqPage(props: PageProps<"/faq">) {
           )}
         </form>
       )}
-      {searching && count === 0 && <Callout variant="info">{FAQ_SEARCH.none}</Callout>}
+      {searching && count === 0 && <EmptyState illustration="mengenal-diare">{FAQ_SEARCH.none}</EmptyState>}
       <div className="flex flex-col gap-8">
         {groups.map(([category, faqs]) => (
           <section key={category}>

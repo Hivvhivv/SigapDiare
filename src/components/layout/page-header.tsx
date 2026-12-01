@@ -28,7 +28,8 @@ function BackLink({ back }: { back: { href: string; label?: string } }) {
 
 /**
  * Judul halaman. Dengan `illustration`, tampil sebagai kartu hero berlatar warna + ilustrasi
- * (gaya mockup); tanpa itu, tampil sebagai judul biasa.
+ * (gaya mockup); tanpa itu, tampil sebagai judul biasa. `compact`: untuk halaman alat (formulir), di HP
+ * gambar kecil di samping judul agar formulir tidak terdorong jauh ke bawah.
  */
 export function PageHeader({
   title,
@@ -37,6 +38,7 @@ export function PageHeader({
   children,
   illustration,
   tone = "sky",
+  compact,
 }: {
   title: string;
   description?: ReactNode;
@@ -44,7 +46,31 @@ export function PageHeader({
   children?: ReactNode;
   illustration?: IllustrationName;
   tone?: Tone;
+  compact?: boolean;
 }) {
+  if (illustration && compact) {
+    return (
+      <div
+        className={cn(
+          "relative isolate mb-6 flex flex-col gap-3 overflow-hidden rounded-xl border bg-linear-to-b p-5 pb-10 sm:flex-row sm:items-center sm:gap-6 sm:p-6 sm:pb-14 lg:p-8 lg:pb-16",
+          HERO_BG[tone],
+        )}
+      >
+        <SceneDecor tone={tone} />
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          {back && <BackLink back={back} />}
+          <div className="flex items-center gap-3">
+            <h1 className="min-w-0 flex-1 text-h2 font-extrabold text-primary-800 lg:text-h1-lg">{title}</h1>
+            <Illustration name={illustration} decorative className="w-24 shrink-0 sm:hidden" />
+          </div>
+          {description && <p className="max-w-prose text-body text-on-surface lg:text-body-lg">{description}</p>}
+          {children}
+        </div>
+        <Illustration name={illustration} priority className="hidden w-48 shrink-0 sm:block lg:w-60" />
+      </div>
+    );
+  }
+
   if (illustration) {
     return (
       <div className={cn("relative isolate mb-8 flex flex-col gap-3 overflow-hidden rounded-xl border bg-linear-to-b p-5 pb-6 sm:p-6 lg:p-8", HERO_BG[tone])}>
