@@ -13,6 +13,9 @@ test.describe("Akun responden (AUTH-02..04, AUTH-09)", () => {
     // Kode akses dapat dilihat kembali di Profil (AUTH-06).
     await page.goto("/profil");
     await expect(page.getByRole("heading", { name: "Kode Akses" })).toBeVisible();
+
+    // Responden tidak dapat membuka panel admin (digabung di sini: pendaftaran dibatasi 10 per IP per jam).
+    expect((await page.goto("/admin/responden"))?.status()).toBe(404);
   });
 
   test("nomor HP yang sudah terdaftar ditolak", async ({ page, browser }) => {
@@ -35,9 +38,4 @@ test.describe("Akun responden (AUTH-02..04, AUTH-09)", () => {
     await expect(page.getByText(/Kode akses tidak ditemukan/)).toBeVisible();
   });
 
-  test("responden tidak dapat membuka panel admin", async ({ page }) => {
-    await registerRespondent(page, { name: "Bukan Admin" });
-    const response = await page.goto("/admin/responden");
-    expect(response?.status()).toBe(404);
-  });
 });

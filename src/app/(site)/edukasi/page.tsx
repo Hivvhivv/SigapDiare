@@ -79,7 +79,7 @@ export default async function EducationPage() {
                   {card}
                 </Link>
               ) : (
-                <div className="flex h-full flex-col gap-3 rounded-xl border border-outline-variant bg-surface p-6 opacity-80">{card}</div>
+                <div className="flex h-full flex-col gap-3 rounded-xl border border-outline-variant bg-surface-container p-6">{card}</div>
               )}
             </li>
           );

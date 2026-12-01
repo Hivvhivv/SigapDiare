@@ -120,7 +120,7 @@ export default async function AdminReportPage(props: PageProps<"/admin/laporan">
             Ekspor Aktivitas (CSV)
           </a>
         </div>
-        <div className="max-h-[28rem] overflow-auto rounded-lg border border-outline-variant bg-surface">
+        <div tabIndex={0} role="region" aria-label="Tabel aktivitas harian" className="max-h-[28rem] overflow-auto rounded-lg border border-outline-variant bg-surface">
           <table className="w-full border-collapse">
             <thead className="sticky top-0 bg-surface-container">
               <tr>
@@ -196,7 +196,7 @@ export default async function AdminReportPage(props: PageProps<"/admin/laporan">
         {evaluation.rows.length === 0 ? (
           <p className="rounded-lg border border-dashed border-outline-variant p-8 text-center text-body text-on-surface-variant">Belum ada responden.</p>
         ) : (
-          <div className="max-h-[36rem] overflow-auto rounded-lg border border-outline-variant bg-surface">
+          <div tabIndex={0} role="region" aria-label="Tabel ringkasan evaluasi per kode responden" className="max-h-[36rem] overflow-auto rounded-lg border border-outline-variant bg-surface">
             <table className="w-full border-collapse">
               <thead className="sticky top-0 bg-surface-container">
                 <tr>

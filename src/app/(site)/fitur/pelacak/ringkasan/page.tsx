@@ -116,7 +116,7 @@ export default async function TrackerSummaryPage(props: PageProps<"/fitur/pelaca
           {perDay.length === 0 ? (
             <p className="rounded-lg border border-dashed border-outline-variant p-6 text-center text-body text-on-surface-variant">{SUMMARY_COPY.empty}</p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface">
+            <div tabIndex={0} role="region" aria-label="Tabel rekap per hari" className="overflow-x-auto rounded-xl border border-outline-variant bg-surface">
               <table className="w-full border-collapse text-body">
                 <thead className="bg-surface-container">
                   <tr>
