@@ -1,7 +1,10 @@
-import { Check, Plus } from "lucide-react";
+import { Check, PenLine, Plus } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ChildAvatar } from "@/components/child/child-avatar";
 import { Container, PageHeader } from "@/components/layout/page-header";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 import { Chip } from "@/components/ui/chip";
 import { ageInMonths, formatAge, todayAsDateOnly } from "@/lib/dates";
 import { setActiveChild } from "@/server/actions/child";
@@ -11,10 +14,11 @@ import { requireRespondent } from "@/server/guards";
 export const metadata: Metadata = { title: "Ganti Anak" };
 
 // Halaman tujuan tombol "Ganti Anak": hanya memilih/menambah anak, tanpa tombol keluar.
-export default async function SwitchChildPage() {
+export default async function SwitchChildPage(props: PageProps<"/profil/anak">) {
   const user = await requireRespondent({ allowNoChild: true });
   const children = await db.childProfile.findMany({ where: { userId: user.id }, orderBy: { createdAt: "asc" } });
   const today = todayAsDateOnly(user.timezone);
+  const search = await props.searchParams;
 
   return (
     <Container narrow>
@@ -23,6 +27,17 @@ export default async function SwitchChildPage() {
         description="Pilih anak yang ingin dipantau. Beranda akan menampilkan data anak yang dipilih."
         back={{ href: "/beranda", label: "Kembali ke Beranda" }}
       />
+
+      {search.tersimpan && (
+        <div className="mb-4">
+          <Callout variant="success">Profil anak tersimpan.</Callout>
+        </div>
+      )}
+      {search.dihapus && (
+        <div className="mb-4">
+          <Callout variant="info">Profil anak sudah dihapus.</Callout>
+        </div>
+      )}
 
       <ul className="flex flex-col gap-3">
         {children.map((child) => {
@@ -35,9 +50,7 @@ export default async function SwitchChildPage() {
               }`}
             >
               <div className="flex items-center gap-3">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary-100 text-h3 font-bold text-secondary-800">
-                  {child.nickname[0]?.toUpperCase()}
-                </span>
+                <ChildAvatar avatarKey={child.avatarKey} nickname={child.nickname} />
                 <div>
                   <p className="flex flex-wrap items-center gap-2 text-body font-semibold">
                     {child.nickname}
@@ -48,19 +61,28 @@ export default async function SwitchChildPage() {
                   </p>
                 </div>
               </div>
-              {active ? (
-                <span className="inline-flex items-center gap-1 text-label font-semibold text-primary-700">
-                  <Check aria-hidden className="size-5" />
-                  Dipilih
-                </span>
-              ) : (
-                <form action={setActiveChild}>
-                  <input type="hidden" name="childId" value={child.id} />
-                  <Button type="submit" variant="primary" size="sm">
-                    Pilih
-                  </Button>
-                </form>
-              )}
+              <div className="flex items-center gap-1">
+                <Link
+                  href={`/profil/anak/${child.id}`}
+                  aria-label={`Ubah profil ${child.nickname}`}
+                  className="flex size-11 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container"
+                >
+                  <PenLine aria-hidden className="size-5" />
+                </Link>
+                {active ? (
+                  <span className="inline-flex items-center gap-1 text-label font-semibold text-primary-700">
+                    <Check aria-hidden className="size-5" />
+                    Dipilih
+                  </span>
+                ) : (
+                  <form action={setActiveChild}>
+                    <input type="hidden" name="childId" value={child.id} />
+                    <Button type="submit" variant="primary" size="sm">
+                      Pilih
+                    </Button>
+                  </form>
+                )}
+              </div>
             </li>
           );
         })}

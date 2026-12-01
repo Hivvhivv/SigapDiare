@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login, logout, registerRespondent } from "./helpers";
+import { birthDateForAge, login, logout, registerRespondent } from "./helpers";
 
 test.describe("Akun responden (AUTH-02..04, AUTH-09)", () => {
   test("daftar → kode akses tampil → profil anak → keluar → masuk lagi dengan kode", async ({ page }) => {
@@ -16,6 +16,29 @@ test.describe("Akun responden (AUTH-02..04, AUTH-09)", () => {
 
     // Responden tidak dapat membuka panel admin (digabung di sini: pendaftaran dibatasi 10 per IP per jam).
     expect((await page.goto("/admin/responden"))?.status()).toBe(404);
+
+    // Profil anak: tambah, ubah (nama + avatar), hapus (CHILD-03..05).
+    await page.goto("/onboarding/anak");
+    await page.getByLabel("Nama Panggilan Anak").fill("Sela");
+    await page.getByLabel("Tanggal Lahir").fill(birthDateForAge(30));
+    await page.getByText("Perempuan", { exact: true }).click();
+    await page.getByRole("button", { name: "Simpan Profil Anak" }).click();
+    await expect(page).toHaveURL(/\/beranda/);
+
+    await page.goto("/profil/anak");
+    await page.getByRole("link", { name: "Ubah profil Sela" }).click();
+    await page.getByLabel("Nama Panggilan Anak").fill("Selia");
+    await page.getByText("Kura-kura", { exact: true }).click();
+    await page.getByRole("button", { name: "Simpan Perubahan" }).click();
+    await expect(page.getByText("Profil anak tersimpan.")).toBeVisible();
+    await expect(page.getByText("Avatar Kura-kura")).toBeAttached();
+
+    await page.getByRole("link", { name: "Ubah profil Selia" }).click();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Hapus Profil Anak" }).click();
+    await expect(page.getByText("Profil anak sudah dihapus.")).toBeVisible();
+    await expect(page.getByText("Selia")).toHaveCount(0);
+    await expect(page.getByText("Raka").first()).toBeVisible();
   });
 
   test("nomor HP yang sudah terdaftar ditolak", async ({ page, browser }) => {

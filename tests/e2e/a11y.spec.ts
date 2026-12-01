@@ -38,6 +38,7 @@ test("halaman responden lolos WCAG 2.1 AA", async ({ page }) => {
     "/faq",
     "/profil",
     "/profil/anak",
+    "/onboarding/anak",
     "/profil/akun",
   ]) {
     found.push(...(await audit(page, path)));

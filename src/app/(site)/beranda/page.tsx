@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { ChildAvatar } from "@/components/child/child-avatar";
 import { ChecklistCard } from "@/components/home/checklist-card";
 import { QuickAccess } from "@/components/home/quick-access";
 import { Illustration } from "@/components/illustrations/illustration";
@@ -57,9 +58,7 @@ export default async function HomePage() {
         className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-outline-variant bg-surface p-4"
       >
         <div className="flex items-center gap-3">
-          <span className="flex size-12 items-center justify-center rounded-full bg-secondary-100 text-h3 font-bold text-secondary-800">
-            {child.nickname[0]?.toUpperCase()}
-          </span>
+          <ChildAvatar avatarKey={child.avatarKey} nickname={child.nickname} />
           <div>
             <p className="flex flex-wrap items-center gap-2">
               <span className="text-h3 font-bold">{child.nickname}</span>

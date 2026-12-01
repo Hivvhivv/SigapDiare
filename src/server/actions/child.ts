@@ -2,57 +2,67 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
-import { ageInMonths, dateOnlyToUtc, todayAsDateOnly } from "@/lib/dates";
+import { todayAsDateOnly } from "@/lib/dates";
 import { formString, type FormState } from "@/lib/form";
+import { parseChildForm } from "@/lib/validation/child";
+import { logActivity } from "../audit";
 import { db } from "../db";
 import { requireChildOwnership, requireRespondent } from "../guards";
 
-const MAX_AGE_MONTHS = 59;
-
-const childSchema = z.object({
-  nickname: z.string().trim().min(1, "Nama panggilan wajib diisi").max(40, "Nama panggilan terlalu panjang"),
-  birthDate: z.iso.date("Tanggal lahir wajib diisi"),
-  sex: z.enum(["MALE", "FEMALE"], { error: "Pilih jenis kelamin" }),
-  weightKg: z
-    .string()
-    .trim()
-    .transform((v) => (v === "" ? null : Number(v.replace(",", "."))))
-    .refine((v) => v === null || (Number.isFinite(v) && v >= 1 && v <= 40), "Berat badan antara 1 dan 40 kg"),
-});
-
-export async function createChild(_prev: FormState, formData: FormData): Promise<FormState> {
-  const user = await requireRespondent({ allowNoChild: true });
-  const values = {
+function readChildForm(formData: FormData) {
+  return {
     nickname: formString(formData, "nickname"),
     birthDate: formString(formData, "birthDate"),
     sex: formString(formData, "sex"),
     weightKg: formString(formData, "weightKg"),
+    avatarKey: formString(formData, "avatarKey"),
   };
-  const parsed = childSchema.safeParse(values);
-  if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, values };
+}
 
-  const birthDate = dateOnlyToUtc(parsed.data.birthDate);
-  const today = todayAsDateOnly(user.timezone);
-  if (birthDate > today) {
-    return { errors: { birthDate: ["Tanggal lahir tidak boleh di masa depan"] }, values };
-  }
-  if (ageInMonths(birthDate, today) > MAX_AGE_MONTHS) {
-    return { errors: { birthDate: ["SIGAP DIARE ditujukan untuk anak usia 0–59 bulan (balita)"] }, values };
-  }
+export async function createChild(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireRespondent({ allowNoChild: true });
+  const values = readChildForm(formData);
+  const parsed = parseChildForm(values, todayAsDateOnly(user.timezone));
+  if (!parsed.ok) return { errors: parsed.errors, values };
 
-  const child = await db.childProfile.create({
-    data: {
-      userId: user.id,
-      nickname: parsed.data.nickname,
-      birthDate,
-      sex: parsed.data.sex,
-      weightKg: parsed.data.weightKg,
-    },
-    select: { id: true },
-  });
+  const child = await db.childProfile.create({ data: { ...parsed.data, userId: user.id }, select: { id: true } });
   await db.user.update({ where: { id: user.id }, data: { activeChildId: child.id } });
   redirect("/beranda");
+}
+
+/** Ubah profil anak milik sendiri (CHILD-04). */
+export async function updateChild(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireRespondent({ allowNoChild: true });
+  const child = await requireChildOwnership(user.id, formString(formData, "childId"));
+  const values = readChildForm(formData);
+  const parsed = parseChildForm(values, todayAsDateOnly(user.timezone));
+  if (!parsed.ok) return { errors: parsed.errors, values };
+
+  await db.childProfile.update({ where: { id: child.id }, data: parsed.data });
+  revalidatePath("/", "layout");
+  redirect("/profil/anak?tersimpan=1");
+}
+
+/**
+ * Hapus profil anak beserta catatan diare, episode, dan catatan pemberiannya (CHILD-04). Bila anak itu
+ * sedang aktif, anak lain dijadikan aktif; tanpa anak tersisa, pengguna diarahkan ke isi profil anak.
+ * Penghapusan lewat Prisma (cascade diemulasikan Prisma, bukan MongoDB).
+ */
+export async function deleteChild(formData: FormData) {
+  const user = await requireRespondent({ allowNoChild: true });
+  const child = await requireChildOwnership(user.id, formString(formData, "childId"));
+  const next = await db.childProfile.findFirst({
+    where: { userId: user.id, id: { not: child.id } },
+    orderBy: { createdAt: "asc" },
+    select: { id: true },
+  });
+  await db.$transaction([
+    ...(user.activeChildId === child.id ? [db.user.update({ where: { id: user.id }, data: { activeChildId: next?.id ?? null } })] : []),
+    db.childProfile.delete({ where: { id: child.id } }),
+  ]);
+  await logActivity(user.id, "child.delete");
+  revalidatePath("/", "layout");
+  redirect(next ? "/profil/anak?dihapus=1" : "/onboarding/anak");
 }
 
 export async function setActiveChild(formData: FormData) {
