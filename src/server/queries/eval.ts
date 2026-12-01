@@ -154,6 +154,12 @@ export async function getInstrumentPreview(id: string) {
   return { ...instrument, intro: instrument.intro ?? null, questions: instrument.questions.map(toPublic) };
 }
 
+/** Jumlah responden yang sudah menerima notifikasi kuis untuk instrumen ini. */
+export async function countEvalNoticeRecipients(instrumentId: string) {
+  const notices = await db.evalNotice.findMany({ where: { instrumentId }, select: { userId: true } });
+  return new Set(notices.map((n) => n.userId)).size;
+}
+
 export async function listInstruments() {
   const instruments = await db.evalInstrument.findMany({
     orderBy: [{ phase: "asc" }, { version: "desc" }],

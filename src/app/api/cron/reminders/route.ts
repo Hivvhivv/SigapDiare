@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { dispatchDueReminders } from "@/server/services/push";
+import { dispatchDueReminders, dispatchEvalNotices } from "@/server/services/push";
 
 // Dipanggil penjadwal (cron sistem / Vercel Cron) setiap 1–5 menit dengan header
 // Authorization: Bearer <CRON_SECRET>. Lihat ARCHITECTURE.md §11.
@@ -15,8 +15,9 @@ function authorized(request: Request) {
 
 async function handle(request: Request) {
   if (!authorized(request)) return Response.json({ error: "unauthorized" }, { status: 401 });
-  const summary = await dispatchDueReminders();
-  return Response.json(summary, { headers: { "Cache-Control": "no-store" } });
+  const reminders = await dispatchDueReminders();
+  const evalNotices = await dispatchEvalNotices();
+  return Response.json({ reminders, evalNotices }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export const GET = handle;

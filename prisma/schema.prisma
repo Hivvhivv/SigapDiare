@@ -116,6 +116,7 @@ model User {
   lessonProgress    LessonProgress[]
   participants      Participant[] // selalu tepat satu untuk responden
   passwordResets    AdminPasswordReset[]
+  evalNotices       EvalNotice[]
 
   @@index([role, createdAt])
 }
@@ -379,6 +380,7 @@ model EvalInstrument {
   createdAt             DateTime       @default(now())
   questions             EvalQuestion[]
   attempts              EvalAttempt[]
+  notices               EvalNotice[]
 
   @@unique([phase, version])
 }
@@ -410,6 +412,21 @@ model EvalQuestion {
   answers    EvalAnswer[]
 
   @@index([instrumentId, order])
+}
+
+// Notifikasi web push "kuis dibuka / segera ditutup" yang sudah dikirim (satu per jenis per responden per
+// instrumen). Tidak menyimpan jawaban atau skor; terhapus bersama akun/instrumen.
+model EvalNotice {
+  id           String         @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String         @db.ObjectId
+  instrumentId String         @db.ObjectId
+  kind         String // "OPEN" | "CLOSING" (src/lib/eval/notify.ts)
+  sentAt       DateTime       @default(now())
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  instrument   EvalInstrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, instrumentId, kind])
+  @@index([instrumentId])
 }
 
 model EvalAttempt {

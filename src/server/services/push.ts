@@ -1,7 +1,12 @@
 import "server-only";
+import { Prisma } from "@prisma/client";
 import webpush from "web-push";
+import { EVAL_NOTICE_COPY } from "@/content/copy/reminder";
+import { isEligibleForNotice, isQuietHours, pickNotice, type NoticeKind } from "@/lib/eval/notify";
+import { PHASE_FRIENDLY_LABEL } from "@/lib/eval/window";
 import { PUSH_MAX_LATE_MS, pushDecision } from "@/lib/reminders/schedule";
 import { db } from "../db";
+import { getCurrentInstrument, SUBMITTED } from "../queries/eval";
 
 // Web push Pengingat SIGAP (ARCHITECTURE.md §11). Isi notifikasi hanya judul pengingat yang diketik
 // pengguna, tanpa data kesehatan lain.
@@ -97,4 +102,65 @@ export async function dispatchDueReminders(now = new Date()) {
     }
   }
   return { ...summary, configured: true };
+}
+
+const isUniqueViolation = (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+
+/**
+ * Dipanggil cron: beri tahu responden saat Kuis Awal/Akhir dibuka dan menjelang ditutup (lihat
+ * src/lib/eval/notify.ts). Hanya untuk responden yang berlangganan notifikasi; banner di Beranda tetap ada
+ * untuk yang lain. Tidak dikirim pada jam tenang (20.00–07.00 WIB); jadwal berikutnya mengirimkannya.
+ */
+export async function dispatchEvalNotices(now = new Date()) {
+  const summary = { sent: 0, failed: 0, removed: 0, recipients: 0 };
+  if (!ensureConfigured()) return { ...summary, skipped: "push belum diatur" };
+  if (isQuietHours(now)) return { ...summary, skipped: "jam tenang" };
+
+  const subscriptions = await db.pushSubscription.findMany({
+    where: { user: { role: "USER", banned: false } },
+    select: { id: true, userId: true, endpoint: true, p256dh: true, auth: true },
+  });
+  const userIds = [...new Set(subscriptions.map((s) => s.userId))];
+  if (userIds.length === 0) return summary;
+
+  for (const phase of ["PRETEST", "POSTTEST"] as const) {
+    const instrument = await getCurrentInstrument(phase);
+    if (!instrument || !pickNotice({ opensAt: instrument.opensAt ?? null, closesAt: instrument.closesAt ?? null }, new Set(), now)) continue;
+
+    const [participants, notices] = await Promise.all([
+      db.participant.findMany({
+        where: { userId: { in: userIds } },
+        select: { userId: true, attempts: { where: { submittedAt: SUBMITTED }, select: { instrument: { select: { phase: true } } } } },
+      }),
+      db.evalNotice.findMany({ where: { instrumentId: instrument.id, userId: { in: userIds } }, select: { userId: true, kind: true } }),
+    ]);
+    const submittedPhases = new Map(participants.map((p) => [p.userId, new Set(p.attempts.map((a) => a.instrument.phase))]));
+    const sentKinds = new Map<string, Set<NoticeKind>>();
+    for (const notice of notices) {
+      const set = sentKinds.get(notice.userId) ?? new Set<NoticeKind>();
+      set.add(notice.kind as NoticeKind);
+      sentKinds.set(notice.userId, set);
+    }
+
+    for (const userId of userIds) {
+      const phases = submittedPhases.get(userId) ?? new Set();
+      if (!isEligibleForNotice(phase, { pretest: phases.has("PRETEST"), posttest: phases.has("POSTTEST") })) continue;
+      const kind = pickNotice({ opensAt: instrument.opensAt ?? null, closesAt: instrument.closesAt ?? null }, sentKinds.get(userId) ?? new Set(), now);
+      if (!kind) continue;
+      // Klaim lewat unique index: proses cron lain yang berjalan bersamaan tidak mengirim dobel.
+      try {
+        await db.evalNotice.create({ data: { userId, instrumentId: instrument.id, kind } });
+      } catch (error) {
+        if (isUniqueViolation(error)) continue;
+        throw error;
+      }
+      summary.recipients++;
+      const label = PHASE_FRIENDLY_LABEL[phase];
+      for (const subscription of subscriptions.filter((s) => s.userId === userId)) {
+        const result = await sendTo(subscription, { title: "SIGAP DIARE", body: EVAL_NOTICE_COPY[kind](label), url: "/evaluasi", tag: `kuis-${instrument.id}` });
+        summary[result]++;
+      }
+    }
+  }
+  return summary;
 }

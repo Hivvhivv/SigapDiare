@@ -15,7 +15,7 @@ import type { ChoiceOption } from "@/lib/validation/eval";
 import { copyQuestions, deleteInstrument, questionAction } from "@/server/actions/admin-eval";
 import { db } from "@/server/db";
 import { isObjectId, requireAdmin } from "@/server/guards";
-import { getInstrumentForAdmin } from "@/server/queries/eval";
+import { countEvalNoticeRecipients, getInstrumentForAdmin } from "@/server/queries/eval";
 
 export const metadata: Metadata = { title: "Susun Instrumen" };
 
@@ -83,7 +83,7 @@ export default async function InstrumentEditorPage(props: PageProps<"/admin/eval
   await requireAdmin();
   const { id } = await props.params;
   if (!isObjectId(id)) notFound();
-  const instrument = await getInstrumentForAdmin(id);
+  const [instrument, noticeRecipients] = await Promise.all([getInstrumentForAdmin(id), countEvalNoticeRecipients(id)]);
   if (!instrument) notFound();
 
   const search = await props.searchParams;
@@ -126,6 +126,7 @@ export default async function InstrumentEditorPage(props: PageProps<"/admin/eval
         </div>
         <p className="text-body text-on-surface-variant">
           {instrument.questions.length} soal · {instrument._count.attempts} responden mulai mengerjakan
+          {noticeRecipients > 0 && ` · notifikasi terkirim ke ${noticeRecipients} responden`}
         </p>
         <div className="flex flex-wrap gap-2">
           <Link href={`${base}/pratinjau`} className={buttonClass("outlined", "sm")}>

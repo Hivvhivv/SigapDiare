@@ -44,3 +44,9 @@ export const PUSH_COPY = {
   iosInstall:
     "Di iPhone/iPad, notifikasi hanya bekerja bila SIGAP DIARE ditambahkan ke Layar Utama: ketuk tombol Bagikan di Safari, pilih \"Tambah ke Layar Utama\", lalu buka SIGAP DIARE dari ikon tersebut.",
 };
+
+// Notifikasi kuis penelitian (pretest/posttest). Tanpa angka skor atau data kesehatan.
+export const EVAL_NOTICE_COPY = {
+  OPEN: (label: string) => `${label} sudah dibuka. Yuk, kerjakan, hanya beberapa menit.`,
+  CLOSING: (label: string) => `${label} akan segera ditutup. Yuk, selesaikan sekarang.`,
+};
