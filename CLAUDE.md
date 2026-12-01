@@ -23,7 +23,7 @@ Dokumen acuan (baca sebelum mengerjakan fitur terkait):
   - Responden: daftar sendiri dengan **nama + nomor HP** (tanpa email) → kode akses langsung tampil di layar → masuk dengan **kode akses** tersebut. Admin tidak membuatkan akun responden; lupa kode dibantu admin via WhatsApp
   - Admin & Super Admin: email + password (scrypt) di `/admin/masuk` (tautan "Login Admin" di bawah footer). Hanya Super Admin yang dapat menambah/mengelola admin (`/admin/admin`, `requireSuperAdmin()`)
 - Zod 4 untuk validasi; form memakai Server Actions + `useActionState`
-- Vitest (unit); Playwright (e2e) belum dipasang
+- Vitest (unit, `src/**/*.test.ts`); Playwright (e2e, `tests/e2e/`, layar HP) terhadap build produksi + MongoDB sementara di memori (`scripts/e2e-server.mjs`), tidak menyentuh database di `.env`
 - npm
 
 ## Perintah
@@ -34,6 +34,7 @@ npm run dev            # dev server (http://localhost:3000)
 npm run lint           # ESLint
 npm run typecheck      # next typegen + tsc --noEmit
 npm test               # Vitest
+npm run test:e2e       # build + Playwright (MongoDB sementara, port 3100); sekali: npx playwright install chromium
 npm run build          # build produksi
 npm run db:local       # MongoDB replica set lokal tanpa instalasi (port 27017, data di .mongo-data/)
 npm run db:push        # sinkronkan koleksi & index dari schema + partial unique index (prisma/indexes.ts)
