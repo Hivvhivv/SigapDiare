@@ -1,6 +1,7 @@
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import type { Metadata } from "next";
 import { AccessCodeCell, RespondentRowActions } from "@/components/admin/respondent-actions";
+import { buttonClass } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { formatDateId, formatDateTimeId } from "@/lib/dates";
 import { formatPhone } from "@/lib/phone";
@@ -29,6 +30,12 @@ export default async function RespondentsPage(props: PageProps<"/admin/responden
         <div>
           <h1 className="text-h1 font-bold">Responden</h1>
           <p className="text-body text-on-surface-variant">{rows.length} responden ditampilkan. Kode akses bersifat rahasia.</p>
+          {rows.length > 0 && (
+            <a href={`/admin/responden/ekspor${query ? `?q=${encodeURIComponent(query)}` : ""}`} className={buttonClass("outlined", "sm", "mt-3")}>
+              <Download aria-hidden className="size-4" />
+              Ekspor Daftar (CSV, tanpa kode akses)
+            </a>
+          )}
         </div>
         <form role="search" className="relative w-full max-w-sm">
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-on-surface-variant" />

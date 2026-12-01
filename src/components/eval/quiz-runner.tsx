@@ -28,10 +28,13 @@ export function QuizRunner({
   attemptId,
   questions,
   initialAnswers,
+  preview = false,
 }: {
   attemptId: string;
   questions: PublicEvalQuestion[];
   initialAnswers: Record<string, AnswerValue>;
+  /** Pratinjau admin (ADMIN-08): tampilan sama persis, tetapi jawaban tidak disimpan maupun dikirim. */
+  preview?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const [reviewing, setReviewing] = useState(false);
@@ -39,6 +42,7 @@ export function QuizRunner({
   const [answers, setAnswers] = useState(initialAnswers);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [previewSubmitted, setPreviewSubmitted] = useState(false);
   const [submitting, startSubmit] = useTransition();
   const pending = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; value: AnswerValue }>());
 
@@ -48,6 +52,7 @@ export function QuizRunner({
   }, []);
 
   async function persist(questionId: string, value: AnswerValue) {
+    if (preview) return;
     setSaveState("saving");
     const result = await saveAnswer({ attemptId, questionId, ...value });
     if (result.ok) {
@@ -157,6 +162,9 @@ export function QuizRunner({
         )}
 
         {error && <Callout variant="danger">{error}</Callout>}
+        {previewSubmitted && (
+          <Callout variant="info">Mode pratinjau: jawaban tidak dikirim. Responden akan diarahkan ke halaman terima kasih di sini.</Callout>
+        )}
 
         {confirming ? (
           <div role="alertdialog" aria-labelledby="confirm-title" className="rounded-xl border border-outline-variant bg-surface p-5">
@@ -167,12 +175,17 @@ export function QuizRunner({
             <div className="mt-4 flex flex-wrap gap-3">
               <Button
                 disabled={submitting}
-                onClick={() =>
+                onClick={() => {
+                  if (preview) {
+                    setConfirming(false);
+                    setPreviewSubmitted(true);
+                    return;
+                  }
                   startSubmit(async () => {
                     const result = await submitAttempt(attemptId);
                     if (result && !result.ok) setError(result.message);
-                  })
-                }
+                  });
+                }}
               >
                 {submitting ? "Mengirim…" : "Ya, Kirim Jawaban"}
               </Button>

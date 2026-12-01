@@ -141,6 +141,19 @@ export async function getAttemptView(userId: string, phase: EvalPhase) {
 
 // ── Admin ───────────────────────────────────────────────
 
+/**
+ * Pratinjau admin (ADMIN-08): soal dalam bentuk DTO responden yang sama (PUBLIC_QUESTION_SELECT), sehingga
+ * kunci jawaban, skor terbalik, dan rubrik tidak pernah ikut.
+ */
+export async function getInstrumentPreview(id: string) {
+  const instrument = await db.evalInstrument.findUnique({
+    where: { id },
+    select: { id: true, title: true, phase: true, intro: true, questions: { orderBy: { order: "asc" }, select: PUBLIC_QUESTION_SELECT } },
+  });
+  if (!instrument) return null;
+  return { ...instrument, intro: instrument.intro ?? null, questions: instrument.questions.map(toPublic) };
+}
+
 export async function listInstruments() {
   const instruments = await db.evalInstrument.findMany({
     orderBy: [{ phase: "asc" }, { version: "desc" }],

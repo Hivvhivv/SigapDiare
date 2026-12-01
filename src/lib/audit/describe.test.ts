@@ -28,6 +28,7 @@ describe("auditGroupOf", () => {
     expect(auditGroupOf("eval.question.save")).toBe("evaluasi");
     expect(auditGroupOf("eval.export")).toBe("ekspor");
     expect(auditGroupOf("report.export")).toBe("ekspor");
+    expect(auditGroupOf("respondent.export")).toBe("ekspor");
     expect(auditGroupOf("settings.update")).toBe("admin");
     expect(auditGroupOf("lain")).toBeNull();
   });

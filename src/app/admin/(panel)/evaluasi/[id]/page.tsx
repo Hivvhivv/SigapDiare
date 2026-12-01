@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowUp, Copy, Download, FilePenLine, PenLine, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Copy, Download, Eye, FilePenLine, PenLine, Plus, Trash2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -128,6 +128,10 @@ export default async function InstrumentEditorPage(props: PageProps<"/admin/eval
           {instrument.questions.length} soal · {instrument._count.attempts} responden mulai mengerjakan
         </p>
         <div className="flex flex-wrap gap-2">
+          <Link href={`${base}/pratinjau`} className={buttonClass("outlined", "sm")}>
+            <Eye aria-hidden className="size-4" />
+            Pratinjau sebagai Responden
+          </Link>
           {textQuestionCount > 0 && (
             <Link href={`${base}/penilaian`} className={buttonClass("tonal", "sm")}>
               <FilePenLine aria-hidden className="size-4" />

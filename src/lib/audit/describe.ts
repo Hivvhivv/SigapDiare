@@ -6,7 +6,7 @@ export const AUDIT_GROUPS = {
   konten: { label: "Konten", prefixes: ["content."] },
   evaluasi: { label: "Evaluasi", prefixes: ["eval."] },
   admin: { label: "Admin & pengaturan", prefixes: ["admin.", "settings."] },
-  ekspor: { label: "Ekspor data", prefixes: ["report.export", "eval.export"] },
+  ekspor: { label: "Ekspor data", prefixes: ["report.export", "eval.export", "respondent.export"] },
 } as const;
 
 export type AuditGroup = keyof typeof AUDIT_GROUPS;
@@ -44,6 +44,7 @@ const FIXED: Record<string, string> = {
   "access_code.copy": "Menyalin kode akses responden",
   "access_code.regenerate": "Membuat ulang kode akses responden",
   "respondent.list_view": "Membuka daftar responden (beserta kode akses)",
+  "respondent.export": "Mengekspor daftar responden (tanpa kode akses)",
   "user.ban": "Menonaktifkan akun responden",
   "user.unban": "Mengaktifkan kembali akun responden",
   "admin.create": "Menambah admin",

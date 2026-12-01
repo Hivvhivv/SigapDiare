@@ -8,8 +8,11 @@ import { readableAccessCode } from "../services/respondents";
 
 export type EvalStatus = "Belum" | "Sedang" | "Selesai";
 
-/** Daftar responden untuk admin. Kode akses didekripsi di server; skor tidak ikut ditampilkan. */
-export async function listRespondents(query: string) {
+/**
+ * Daftar responden untuk admin. Kode akses didekripsi di server hanya bila `withAccessCode` (halaman admin);
+ * ekspor CSV tidak memuatnya. Skor tidak ikut ditampilkan.
+ */
+export async function listRespondents(query: string, { take = 200, withAccessCode = true }: { take?: number; withAccessCode?: boolean } = {}) {
   const q = query.trim();
   const or: Prisma.UserWhereInput[] = [];
   if (q) {
@@ -26,7 +29,7 @@ export async function listRespondents(query: string) {
   const users = await db.user.findMany({
     where: { role: "USER", ...(or.length ? { OR: or } : {}) },
     orderBy: { createdAt: "desc" },
-    take: 200,
+    take,
     select: {
       id: true,
       name: true,
@@ -58,7 +61,7 @@ export async function listRespondents(query: string) {
       id: user.id,
       name: user.name,
       phoneNumber: user.phoneNumber,
-      accessCode: readableAccessCode(user.accessCodeEnc),
+      accessCode: withAccessCode ? readableAccessCode(user.accessCodeEnc) : null,
       respondentCode: participant?.code ?? null,
       banned: user.banned,
       createdAt: user.createdAt,
