@@ -151,7 +151,7 @@ export function QuestionEditor({
                 onClick={() => applyPreset(preset.labels)}
                 className={buttonClass("tonal", "sm")}
               >
-                {preset.labels[0]}â€“{preset.labels[preset.labels.length - 1]}
+                {preset.labels[0]}–{preset.labels[preset.labels.length - 1]}
               </button>
             ))}
           </div>
@@ -313,7 +313,7 @@ export function QuestionEditor({
 
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending}>
-          {pending ? "Menyimpanâ€¦" : "Simpan Soal"}
+          {pending ? "Menyimpan…" : "Simpan Soal"}
         </Button>
         <Link href={backHref} className={buttonClass("outlined")}>
           Batal
