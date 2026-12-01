@@ -43,7 +43,9 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
               <UserMenu name={user.name} />
             </>
           ) : (
-            <Link href="/masuk" className={buttonClass("primary", "sm", "hidden sm:inline-flex")}>
+            // Di HP tombol Masuk ada di tab bar bawah. max-lg:hidden (bukan hidden) karena cn() tidak
+            // menyelesaikan konflik kelas: "hidden" kalah oleh "inline-flex" bawaan tombol.
+            <Link href="/masuk" className={buttonClass("primary", "sm", "max-lg:hidden")}>
               Masuk
             </Link>
           )}

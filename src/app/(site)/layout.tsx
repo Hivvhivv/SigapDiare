@@ -14,12 +14,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteHeader user={respondent ? { name: respondent.name, dueReminders } : null} />
       <main className="flex-1">{children}</main>
       <SiteFooter />
-      {respondent && (
-        <>
-          <div aria-hidden className="h-24 lg:hidden print:hidden" />
-          <BottomNav />
-        </>
-      )}
+      {/* Ruang kosong setinggi tab bar agar footer tidak tertutup. */}
+      <div aria-hidden className="h-[calc(4.5rem+env(safe-area-inset-bottom))] lg:hidden print:hidden" />
+      <BottomNav variant={respondent ? "respondent" : "public"} />
     </>
   );
 }

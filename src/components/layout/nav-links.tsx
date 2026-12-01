@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MAIN_NAV } from "@/content/copy/site";
+import { MAIN_NAV, PUBLIC_NAV } from "@/content/copy/site";
 import { cn } from "@/lib/utils";
 
 function isActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -33,32 +34,42 @@ export function DesktopNavLinks() {
   );
 }
 
-export function BottomNav() {
+/**
+ * Tab bar bawah di HP, menempel di tepi layar seperti aplikasi. Sebelum login berisi halaman publik
+ * (Tanda Bahaya tetap satu ketukan); setelah login berisi menu utama responden.
+ */
+export function BottomNav({ variant }: { variant: "respondent" | "public" }) {
   const pathname = usePathname();
+  const items = variant === "respondent" ? MAIN_NAV : PUBLIC_NAV;
   return (
     <nav
       aria-label="Menu utama"
-      className="fixed inset-x-3 bottom-3 z-40 rounded-full bg-surface-container px-2 py-1.5 shadow-[0_4px_12px_rgb(15_23_42/0.10)] lg:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-outline-variant bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgb(15_23_42/0.06)] lg:hidden print:hidden"
     >
-      <ul className="flex justify-between">
-        {MAIN_NAV.map(({ href, shortLabel, Icon }) => {
+      <ul className="mx-auto flex max-w-[640px]">
+        {items.map(({ href, shortLabel, Icon, danger }) => {
           const active = isActive(pathname, href);
           return (
             <li key={href} className="flex-1">
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className="flex flex-col items-center gap-0.5 rounded-full py-1"
+                className="flex min-h-16 flex-col items-center justify-center gap-1 py-1.5"
               >
                 <span
                   className={cn(
-                    "flex size-10 items-center justify-center rounded-full transition-colors",
-                    active ? "bg-primary-600 text-white" : "text-on-surface-variant",
+                    "flex h-8 w-14 items-center justify-center rounded-full transition-colors",
+                    danger ? (active ? "bg-danger text-white" : "text-danger") : active ? "bg-primary-100 text-primary-700" : "text-on-surface-variant",
                   )}
                 >
-                  <Icon aria-hidden className="size-5" />
+                  <Icon aria-hidden className="size-6" />
                 </span>
-                <span className={cn("text-[0.8125rem] font-semibold", active ? "text-primary-700" : "text-on-surface-variant")}>
+                <span
+                  className={cn(
+                    "text-[0.8125rem] font-semibold",
+                    danger ? "text-danger-strong" : active ? "text-primary-700" : "text-on-surface-variant",
+                  )}
+                >
                   {shortLabel}
                 </span>
               </Link>

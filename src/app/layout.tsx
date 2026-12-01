@@ -13,8 +13,11 @@ export const metadata: Metadata = {
   description: "Sahabat Ayah Bunda untuk Cegah dan Tangani Diare pada Si Kecil.",
 };
 
+// Putih, sama dengan header: bilah alamat Chrome Android menyatu seperti aplikasi.
+// viewportFit cover: agar env(safe-area-inset-*) terisi untuk tab bar bawah.
 export const viewport: Viewport = {
-  themeColor: "#2563eb",
+  themeColor: "#ffffff",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

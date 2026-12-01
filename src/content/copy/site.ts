@@ -9,6 +9,8 @@ import {
   Info,
   LayoutGrid,
   ListChecks,
+  LogIn,
+  UserPlus,
   Bell,
   Pill,
   Siren,
@@ -20,7 +22,7 @@ export const SITE_NAME = "SIGAP DIARE";
 export const TAGLINE = "Sahabat Ayah Bunda untuk Cegah dan Tangani Diare pada Si Kecil.";
 export const TAGLINE_SHORT = "Sahabat Ayah Bunda & Si Kecil";
 
-export type NavItem = { href: string; label: string; shortLabel: string; Icon: LucideIcon };
+export type NavItem = { href: string; label: string; shortLabel: string; Icon: LucideIcon; danger?: boolean };
 
 export const MAIN_NAV: NavItem[] = [
   { href: "/beranda", label: "Beranda", shortLabel: "Beranda", Icon: House },
@@ -28,6 +30,14 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/fitur", label: "Fitur & Pemantauan", shortLabel: "Fitur", Icon: LayoutGrid },
   { href: "/evaluasi", label: "Kuis", shortLabel: "Kuis", Icon: ClipboardCheck },
   { href: "/faq", label: "Tanya Jawab", shortLabel: "Tanya", Icon: CircleQuestionMark },
+];
+
+/** Tab bar bawah sebelum login (HP): halaman publik saja. Tanda Bahaya selalu satu ketukan. */
+export const PUBLIC_NAV: NavItem[] = [
+  { href: "/", label: "Beranda", shortLabel: "Beranda", Icon: House },
+  { href: "/tanda-bahaya", label: "Tanda Bahaya", shortLabel: "Bahaya", Icon: Siren, danger: true },
+  { href: "/masuk", label: "Masuk", shortLabel: "Masuk", Icon: LogIn },
+  { href: "/daftar", label: "Daftar", shortLabel: "Daftar", Icon: UserPlus },
 ];
 
 export type QuickAccessItem = {

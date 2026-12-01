@@ -72,7 +72,7 @@ Referensi memakai permukaan bernuansa biru (tonal), bukan abu-abu.
 |---|---|---|
 | `background` | `#F7F9FE` | Latar halaman |
 | `surface` | `#FFFFFF` | Kartu konten utama, form, modal |
-| `surface-container` | `#EAF0FC` | Kartu fitur, tile, search field, bottom nav |
+| `surface-container` | `#EAF0FC` | Kartu fitur, tile, search field |
 | `surface-container-high` | `#DCE5F7` | Wadah pengelompokan, panel samping, area aktif |
 | `outline` | `#64748B` | Border tombol outlined, border input aktif |
 | `outline-variant` | `#CBD5E1` | Divider, border input default, track progress |
@@ -144,7 +144,7 @@ Basis 4 px. Token yang dipakai: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64`.
 | `radius-md` | 12 px | Input, alert inline |
 | `radius-lg` | 16 px | Kartu, tile, FAB |
 | `radius-xl` | 24 px | Kartu hero, modal, bottom sheet, wadah besar |
-| `radius-full` | 9999 px | Tombol, search field, chip, avatar, icon button, bottom nav |
+| `radius-full` | 9999 px | Tombol, search field, chip, avatar, icon button, penanda tab aktif di bottom nav |
 
 ### 4.3 Elevasi
 
@@ -153,7 +153,9 @@ Gaya referensi datar dan tonal: hierarki dibuat dengan warna permukaan, bukan ba
 | Level | Penggunaan | Gaya |
 |---|---|---|
 | 0 | Kartu, tile | Tanpa bayangan, latar `surface-container` atau `surface` |
-| 1 | Header sticky, bottom nav | `0 1px 2px rgb(15 23 42 / 0.06)` |
+| 1 | Header sticky, bottom nav | `0 1px 2px rgb(15 23 42 / 0.06)` (bottom nav: bayangan ke atas) |
+
+**Bottom nav (< 1024 px)**: tab bar putih menempel penuh di tepi bawah layar seperti aplikasi (garis atas `outline-variant`, `padding-bottom: env(safe-area-inset-bottom)`; `viewport-fit=cover`), tab aktif ditandai pil `primary-100`. Setelah login: Beranda · Edukasi · Fitur · Kuis · Tanya. Sebelum login: Beranda · Bahaya (selalu merah, ikon + teks) · Masuk · Daftar; tombol Masuk di header disembunyikan di bawah 1024 px. `theme-color` putih agar bilah alamat Chrome menyatu dengan header.
 | 2 | Dropdown, FAB, toast | `0 4px 12px rgb(15 23 42 / 0.10)` |
 | 3 | Modal, bottom sheet | `0 12px 32px rgb(15 23 42 / 0.16)` |
 
