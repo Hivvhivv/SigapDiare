@@ -38,3 +38,6 @@ export const DANGER_REFERRAL =
   "Segera bawa anak ke puskesmas, klinik, atau rumah sakit terdekat. Jangan menunggu.";
 
 export const EMERGENCY_NUMBER = "119";
+
+/** Bar ringkas yang tetap terlihat saat peringatan lengkap tergulir keluar layar. */
+export const DANGER_REMINDER = "Ada tanda bahaya. Segera bawa anak ke fasilitas kesehatan.";

@@ -2,7 +2,7 @@
 
 import { BookCheck, CircleHelp, Info } from "lucide-react";
 import { useActionState, useState } from "react";
-import { DangerAlert } from "@/components/safety/danger-alert";
+import { DangerAlertLive } from "@/components/safety/danger-alert-live";
 import { Cards } from "@/components/tracker/choice-cards";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -42,11 +42,7 @@ export function GuidanceCheck({ childName, childAgeMonths }: { childName: string
 
   return (
     <div className="flex flex-col gap-6">
-      {signs.length > 0 && (
-        <div className="sticky top-16 z-20 lg:top-20">
-          <DangerAlert signs={signs} title="Tanda Bahaya: Segera ke Fasilitas Kesehatan" />
-        </div>
-      )}
+      {signs.length > 0 && <DangerAlertLive signs={signs} title="Tanda Bahaya: Segera ke Fasilitas Kesehatan" />}
 
       <form action={action} className="flex flex-col gap-6">
         <section className="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface p-5">

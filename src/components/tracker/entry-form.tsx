@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { DangerAlert } from "@/components/safety/danger-alert";
+import { DangerAlertLive } from "@/components/safety/danger-alert-live";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { FieldShell, inputClass } from "@/components/ui/field";
@@ -70,11 +70,7 @@ export function EntryForm({ initial }: { initial: EntryInitial }) {
       {initial.entryId && <input type="hidden" name="entryId" value={initial.entryId} />}
       {state.message && <Callout variant="danger">{state.message}</Callout>}
 
-      {signs.length > 0 && (
-        <div className="sticky top-16 z-20 lg:top-20">
-          <DangerAlert signs={signs} title="Tanda Bahaya: Segera ke Fasilitas Kesehatan" />
-        </div>
-      )}
+      {signs.length > 0 && <DangerAlertLive signs={signs} title="Tanda Bahaya: Segera ke Fasilitas Kesehatan" />}
 
       <section className="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface p-5">
         <h2 className="text-h3 font-bold">1. BAB si kecil</h2>

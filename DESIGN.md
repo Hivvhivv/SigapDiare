@@ -315,6 +315,7 @@ Komponen paling penting. Satu komponen dipakai di semua tempat.
 - Menyebutkan tanda yang terdeteksi dalam bahasa sederhana.
 - Tombol Danger "Hubungi 119" (`tel:119`) dan tombol Outlined "Lihat Tanda Bahaya".
 - `role="alert"`; fokus dipindahkan ke alert saat muncul.
+- Di formulir panjang (pelacak, panduan takaran) pakai `DangerAlertLive`: alert lengkap tampil di posisi normal (tidak menempel, karena di layar 360×640 tingginya ~490 px dan menutupi seluruh formulir), lalu bar ringkas menempel di atas layar (ikon + teks + warna + tombol 119, ±56 px) selama alert lengkap tergulir keluar.
 - Varian **kartu** (beranda, kolom kanan): latar `danger-50` merah muda, ikon dalam lingkaran `danger-100`, judul "Kapan Harus ke Dokter / Puskesmas?", daftar singkat tanda bahaya dengan ikon, tombol Danger penuh "Cek Pedoman Bahaya Lengkap".
 - Varian **banner** (landing dan halaman edukasi): judul "Kenali Tanda Bahaya Diare!", tombol Danger "Pelajari Tanda Bahaya".
 
