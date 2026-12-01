@@ -109,3 +109,31 @@ export async function getLessonForReader(topicSlug: string, lessonSlug: string) 
     next: brief(topic.lessons[index + 1]),
   };
 }
+
+const EXCERPT_MAX = 160;
+
+/** Bacaan pilihan di beranda (HOME-08): submateri terbit berikutnya yang belum dibaca, sesuai urutan materi. */
+export async function getFeaturedLesson(userId: string) {
+  const [topics, done] = await Promise.all([
+    db.topic.findMany({
+      where: { status: "PUBLISHED", slug: { not: DANGER_TOPIC_SLUG } },
+      orderBy: { order: "asc" },
+      include: { lessons: { where: VISIBLE_LESSON, orderBy: { order: "asc" }, select: { id: true, slug: true, title: true, body: true } } },
+    }),
+    db.lessonProgress.findMany({ where: { userId }, select: { lessonId: true } }),
+  ]);
+  const doneIds = new Set(done.map((p) => p.lessonId));
+  for (const topic of topics) {
+    const lesson = topic.lessons.find((l) => !doneIds.has(l.id));
+    if (!lesson) continue;
+    const text = asLessonBlocks(lesson.body).find((b) => b.type === "paragraph");
+    const excerpt = text && "text" in text ? text.text : "";
+    return {
+      topicTitle: topic.title,
+      title: lesson.title,
+      href: `/edukasi/${topic.slug}/${lesson.slug}`,
+      excerpt: excerpt.length > EXCERPT_MAX ? `${excerpt.slice(0, EXCERPT_MAX).trimEnd()}…` : excerpt,
+    };
+  }
+  return null;
+}

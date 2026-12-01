@@ -35,6 +35,38 @@ export function parseRange(from: unknown, to: unknown, today: string): DateRange
   return { from: start, to: end, days };
 }
 
+export const REPORT_PERIODS = [
+  { key: "7", label: "7 hari terakhir" },
+  { key: "30", label: "30 hari terakhir" },
+  { key: "semua", label: "Seluruhnya" },
+] as const;
+export type ReportPeriod = (typeof REPORT_PERIODS)[number]["key"] | "kustom";
+const DEFAULT_PERIOD_DAYS = 7;
+
+/**
+ * Rentang laporan dari parameter URL. Tanggal manual (`dari`/`sampai`) diutamakan; selain itu pilihan cepat
+ * `periode`: 7 hari (bawaan), 30 hari, atau seluruhnya sejak `earliest` (tanggal data pertama). Tetap dibatasi
+ * MAX_RANGE_DAYS; `capped` menandai data yang lebih lama tidak ikut ditampilkan.
+ */
+export function parseReportPeriod(
+  params: { periode?: unknown; dari?: unknown; sampai?: unknown },
+  today: string,
+  earliest: string | null,
+): DateRange & { period: ReportPeriod; capped: boolean } {
+  if (isDate(params.dari) || isDate(params.sampai)) {
+    const range = parseRange(params.dari, params.sampai, today);
+    return { ...range, period: "kustom", capped: false };
+  }
+  const daysBack = (days: number) => toStr(new Date(toDate(today).getTime() - (days - 1) * DAY_MS));
+  if (params.periode === "semua") {
+    const start = earliest && isDate(earliest) && earliest < today ? earliest : today;
+    const range = parseRange(start, today, today);
+    return { ...range, period: "semua", capped: range.from > start };
+  }
+  const days = params.periode === "30" ? 30 : DEFAULT_PERIOD_DAYS;
+  return { ...parseRange(daysBack(days), today, today), period: days === 30 ? "30" : "7", capped: false };
+}
+
 export const ACTIVITY_COLUMNS = [
   { type: "lesson.view", label: "Materi dibuka", csv: "materi_dibuka" },
   { type: "checklist.save", label: "Checklist disimpan", csv: "checklist_disimpan" },

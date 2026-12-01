@@ -1,6 +1,7 @@
 import "server-only";
 import { hashAccessCode, normalizeAccessCode } from "@/lib/auth/access-code";
 import { normalizeIndonesianPhone } from "@/lib/phone";
+import { literalPattern } from "@/lib/search";
 import type { Prisma } from "@prisma/client";
 import { db } from "../db";
 import { readableAccessCode } from "../services/respondents";
@@ -12,8 +13,9 @@ export async function listRespondents(query: string) {
   const q = query.trim();
   const or: Prisma.UserWhereInput[] = [];
   if (q) {
-    or.push({ name: { contains: q, mode: "insensitive" } });
-    or.push({ participants: { some: { code: { contains: q, mode: "insensitive" } } } });
+    const pattern = literalPattern(q);
+    or.push({ name: { contains: pattern, mode: "insensitive" } });
+    or.push({ participants: { some: { code: { contains: pattern, mode: "insensitive" } } } });
     const phone = normalizeIndonesianPhone(q);
     if (phone) or.push({ phoneNumber: phone });
     else if (/^\d{4,}$/.test(q)) or.push({ phoneNumber: { contains: q.replace(/^0/, "") } });

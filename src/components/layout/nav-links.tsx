@@ -38,7 +38,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Menu utama"
-      className="fixed inset-x-3 bottom-3 z-40 rounded-full bg-surface-container px-2 py-1.5 shadow-[0_4px_12px_rgb(15_23_42/0.10)] lg:hidden"
+      className="fixed inset-x-3 bottom-3 z-40 rounded-full bg-surface-container px-2 py-1.5 shadow-[0_4px_12px_rgb(15_23_42/0.10)] lg:hidden print:hidden"
     >
       <ul className="flex justify-between">
         {MAIN_NAV.map(({ href, shortLabel, Icon }) => {

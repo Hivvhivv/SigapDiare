@@ -1,5 +1,6 @@
 import "server-only";
 import { localDateString } from "@/lib/dates";
+import { summarizeDays, summaryRange } from "@/lib/tracker/summary";
 import { DANGER_SIGNS, type DangerSign } from "@/lib/safety/danger-signs";
 import { db } from "../db";
 import { isObjectId } from "../guards";
@@ -88,5 +89,45 @@ export async function getTrackerOverview(user: SessionUser) {
       dangerSigns: asDangerSigns(e.dangerFlags),
     })),
     chart,
+  };
+}
+
+/** Ringkasan untuk tenaga kesehatan (TRACK-07): anak aktif, rentang dari `?hari=`. */
+export async function getTrackerSummary(user: SessionUser, requestedDays: unknown) {
+  const child = await getActiveChild(user);
+  if (!child) return null;
+  const now = new Date();
+  const active = await getActiveEpisode(child.id);
+  const range = summaryRange(now, active?.startedAt ?? null, requestedDays);
+
+  const [entries, careLogs, episodes] = await Promise.all([
+    db.trackerEntry.findMany({ where: { childId: child.id, recordedAt: { gte: range.from } }, orderBy: { recordedAt: "asc" } }),
+    db.careLog.findMany({ where: { episode: { childId: child.id }, givenAt: { gte: range.from } }, orderBy: { givenAt: "asc" } }),
+    // Episode yang berjalan di dalam rentang (untuk tanggal mulai/selesai dan anjuran tenaga kesehatan).
+    db.diarrheaEpisode.findMany({
+      where: { childId: child.id, OR: [{ endedAt: null }, { endedAt: { isSet: false } }, { endedAt: { gte: range.from } }] },
+      orderBy: { startedAt: "asc" },
+    }),
+  ]);
+
+  return {
+    child,
+    from: range.from,
+    to: now,
+    days: range.days,
+    episodes: episodes.map((e) => ({
+      id: e.id,
+      startedAt: e.startedAt,
+      endedAt: e.endedAt ?? null,
+      zincDays: e.zincDays ?? null,
+      fluidTargetMl: e.fluidTargetMl ?? null,
+      instructionNote: e.instructionNote ?? null,
+    })),
+    perDay: summarizeDays(
+      entries.map((e) => ({ ...e, vomitCount: e.vomitCount ?? null })),
+      careLogs.map((l) => ({ ...l, amountMl: l.amountMl ?? null })),
+      user.timezone,
+    ),
+    entries: entries.map((e) => ({ ...e, signs: asDangerSigns(e.dangerFlags) })),
   };
 }

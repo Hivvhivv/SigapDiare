@@ -1,4 +1,4 @@
-import { CalendarDays, CircleCheck, ClipboardList, Droplets, PenLine, Pill, Plus, Trash2, TriangleExclamationPoint } from "lucide-react";
+import { CalendarDays, CircleCheck, ClipboardList, Droplets, FileText, PenLine, Pill, Plus, Trash2, TriangleExclamationPoint } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ConfirmSubmit } from "@/components/admin/eval/confirm-submit";
@@ -57,6 +57,12 @@ export default async function TrackerPage(props: PageProps<"/fitur/pelacak">) {
           <Plus aria-hidden className="size-5" />
           Catat Kondisi Sekarang
         </ButtonLink>
+        {entries.length > 0 && (
+          <ButtonLink href="/fitur/pelacak/ringkasan" variant="outlined" className="w-full">
+            <FileText aria-hidden className="size-5" />
+            Ringkasan untuk Tenaga Kesehatan
+          </ButtonLink>
+        )}
 
         {episode ? (
           <section aria-labelledby="episode-title" className="flex flex-col gap-5 rounded-xl border border-tertiary-200 bg-tertiary-50 p-5">

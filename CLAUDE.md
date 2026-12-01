@@ -38,6 +38,8 @@ npm run build          # build produksi
 npm run db:local       # MongoDB replica set lokal tanpa instalasi (port 27017, data di .mongo-data/)
 npm run db:push        # sinkronkan koleksi & index dari schema + partial unique index (prisma/indexes.ts)
 npm run db:seed        # admin awal, item checklist, topik, FAQ (idempoten)
+npm run db:demo        # data contoh untuk mencoba fitur; `-- --hapus` untuk menghapusnya (wajib sebelum penelitian)
+npm run cron:reminders # picu pengiriman web push pengingat sekali (butuh CRON_SECRET; produksi memakai penjadwal)
 ```
 
 Setup lokal: salin `.env.example` ke `.env`, isi `DATABASE_URL` (Atlas, atau `npm run db:local` di terminal terpisah), buat kunci `ACCESS_CODE_*` (perintah ada di `.env.example`), lalu `npm run db:push` dan `npm run db:seed`. MongoDB tidak memakai migrasi; setiap mengubah `schema.prisma`, jalankan `npm run db:push`. Jangan pernah mengganti `ACCESS_CODE_PEPPER`/`ACCESS_CODE_ENC_KEY` setelah ada responden: semua kode akses lama tidak akan bisa dipakai lagi.
@@ -54,6 +56,7 @@ Windows Controlled Folder Access aktif di mesin ini. Bila sebuah aplikasi gagal 
 - Tidak ada autoincrement: nomor urut memakai model `Counter` dengan `upsert` + `increment` (lihat `createRespondent`).
 - Relasi `onDelete` diemulasikan Prisma (bukan oleh database); hapus data hanya lewat Prisma, jangan lewat shell Mongo.
 - Field `String` tidak punya batas panjang di database; batasi di skema Zod.
+- **`contains`/`startsWith`/`endsWith` menjadi regex tanpa escape.** `(` membuat query gagal, `.` dan `[...]` mencocokkan data lain. Input pengguna wajib lewat `literalPattern()` (`src/lib/search.ts`); penanda internal dicocokkan di JavaScript.
 
 ## Aturan Keselamatan Medis (WAJIB, tidak boleh dilanggar)
 
@@ -91,4 +94,4 @@ Website ini menyentuh kesehatan anak. Setiap perubahan kode harus mematuhi atura
 
 ## Alur Konten Klinis
 
-Konten bertipe klinis (oralit, zinc, ASI/makanan, tanda bahaya, panduan takaran) mengikuti status `DRAFT → IN_REVIEW → APPROVED → PUBLISHED`. Hanya pengguna dengan flag `isClinicalReviewer` yang dapat mengubah status ke `APPROVED`. Jangan membuat jalan pintas yang mempublikasikan konten klinis tanpa persetujuan. Aturan transisi ada di `src/lib/content/workflow.ts` (wajib disertai unit test bila diubah); query responden wajib memakai `VISIBLE_LESSON` (`src/server/queries/content.ts`) untuk materi, `VISIBLE_FAQ` (`src/server/queries/faq.ts`) untuk Tanya Jawab, dan `VISIBLE_CHECKLIST_ITEM` (`src/server/queries/checklist.ts`) untuk item checklist.
+Konten bertipe klinis (oralit, zinc, ASI/makanan, tanda bahaya, panduan takaran) mengikuti status `DRAFT → IN_REVIEW → APPROVED → PUBLISHED`. Hanya pengguna dengan flag `isClinicalReviewer` yang dapat mengubah status ke `APPROVED`. Jangan membuat jalan pintas yang mempublikasikan konten klinis tanpa persetujuan. Aturan transisi ada di `src/lib/content/workflow.ts` (wajib disertai unit test bila diubah); query responden wajib memakai `VISIBLE_LESSON` (`src/server/queries/content.ts`) untuk materi, `VISIBLE_FAQ` (`src/server/queries/faq.ts`) untuk Tanya Jawab, `VISIBLE_CHECKLIST_ITEM` (`src/server/queries/checklist.ts`) untuk item checklist, dan `VISIBLE_GUIDANCE` (`src/server/queries/guidance.ts`) untuk Panduan Takaran.

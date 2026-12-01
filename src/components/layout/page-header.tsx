@@ -18,7 +18,7 @@ function BackLink({ back }: { back: { href: string; label?: string } }) {
   return (
     <Link
       href={back.href}
-      className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/80 py-1 pr-3 pl-2 text-label font-semibold text-primary-700 shadow-sm hover:bg-white"
+      className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/80 py-1 pr-3 pl-2 text-label font-semibold text-primary-700 shadow-sm hover:bg-white print:hidden"
     >
       <ArrowLeft aria-hidden className="size-5" />
       {back.label ?? "Kembali"}

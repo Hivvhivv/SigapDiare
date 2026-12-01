@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
     ];
     filename = `sigap-diare_ringkasan-evaluasi_${stamp}.csv`;
   } else if (kind === "aktivitas") {
-    const range = reportRange(params.get("dari"), params.get("sampai"));
+    const range = await reportRange({ periode: params.get("periode"), dari: params.get("dari"), sampai: params.get("sampai") });
     const usage = await getUsageReport(range);
     rows = [
       ["tanggal", "responden_aktif", ...ACTIVITY_COLUMNS.map((c) => c.csv)],

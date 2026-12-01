@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { canManageAdmins, isStaff } from "@/lib/auth/roles";
+import { isObjectId } from "@/lib/ids";
 import { db } from "./db";
 import { getSessionUser } from "./session";
 
@@ -34,10 +35,8 @@ export async function requireSuperAdmin() {
   return user;
 }
 
-/** Id MongoDB yang valid. Id lain membuat Prisma melempar error, jadi cek dulu id dari request. */
-export function isObjectId(value: string) {
-  return /^[a-f0-9]{24}$/i.test(value);
-}
+// Dipindah ke src/lib/ids.ts (fungsi murni); diekspor ulang agar pemanggil lama tetap jalan.
+export { isObjectId } from "@/lib/ids";
 
 /** Profil anak milik pengguna. Jangan pernah percaya childId dari request tanpa cek ini. */
 export async function requireChildOwnership(userId: string, childId: string) {

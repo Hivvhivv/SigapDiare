@@ -4,7 +4,7 @@ import {
   ACTIVITY_COLUMNS,
   buildParticipantRows,
   dailyActivity,
-  parseRange,
+  parseReportPeriod,
   summarizeScores,
   type ActivityType,
 } from "@/lib/report/summary";
@@ -13,16 +13,22 @@ import { SUBMITTED } from "./eval";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Rentang laporan dari ?dari=&sampai= (tanggal WIB). */
-export function reportRange(from: unknown, to: unknown) {
-  const range = parseRange(from, to, localDateString(new Date()));
+/** Rentang laporan dari ?periode= atau ?dari=&sampai= (tanggal WIB). "Seluruhnya" dimulai dari data pertama. */
+export async function reportRange(params: { periode?: unknown; dari?: unknown; sampai?: unknown }) {
+  const [firstEvent, firstRespondent] = await Promise.all([
+    db.activityEvent.findFirst({ orderBy: { createdAt: "asc" }, select: { createdAt: true } }),
+    db.user.findFirst({ where: { role: "USER" }, orderBy: { createdAt: "asc" }, select: { createdAt: true } }),
+  ]);
+  const firsts = [firstEvent?.createdAt, firstRespondent?.createdAt].filter((d): d is Date => Boolean(d));
+  const earliest = firsts.length ? localDateString(new Date(Math.min(...firsts.map((d) => d.getTime())))) : null;
+  const range = parseReportPeriod(params, localDateString(new Date()), earliest);
   const start = new Date(`${range.from}T00:00:00+07:00`);
   const end = new Date(new Date(`${range.to}T00:00:00+07:00`).getTime() + DAY_MS); // eksklusif
   return { ...range, start, end };
 }
 
 /** Statistik penggunaan & aktivitas harian dalam rentang. Hanya angka agregat. */
-export async function getUsageReport(range: ReturnType<typeof reportRange>) {
+export async function getUsageReport(range: Awaited<ReturnType<typeof reportRange>>) {
   const createdAt = { gte: range.start, lt: range.end };
   const [newRespondents, events] = await Promise.all([
     db.user.count({ where: { role: "USER", createdAt } }),

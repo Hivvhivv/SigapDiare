@@ -82,7 +82,7 @@ sigap-diare/
 │  │  │  ├─ beranda/
 │  │  │  ├─ edukasi/[topic]/[lesson]/
 │  │  │  ├─ fitur/
-│  │  │  │  ├─ kalkulator/  checklist/  pelacak/  pengingat/
+│  │  │  │  ├─ panduan-takaran/  checklist/  pelacak/  pengingat/
 │  │  │  ├─ evaluasi/[phase]/
 │  │  │  ├─ faq/
 │  │  │  └─ profil/  profil/akun/  profil/anak/[id]/  profil/hapus-akun/  onboarding/anak/
@@ -184,6 +184,7 @@ Akun responden hanya dibuat lewat `/daftar`; tidak ada endpoint admin untuk memb
 - Admin dengan `mustChangePassword` diarahkan ke `/admin/akun` oleh `requireAdmin()` sampai password diganti. Mengganti password mencabut semua sesi lalu membuat sesi baru. Reset password oleh Super Admin mencabut semua sesi target.
 - Aturan: Super Admin tidak dapat menonaktifkan/menurunkan dirinya sendiri, dan harus selalu ada minimal satu Super Admin aktif.
 - Rate limit login admin: 5 percobaan per 15 menit per IP dan per email.
+- Lupa password (`/admin/lupa-password`, AUTH-08): jawaban selalu sama terdaftar atau tidak; rate limit 5/jam per IP dan 3/jam per email. Untuk admin aktif dibuat `AdminPasswordReset` (token 32 byte acak, hanya hash SHA-256 disimpan, berlaku 30 menit, sekali pakai, token lama dibatalkan) dan dikirim tautan `${APP_URL}/admin/lupa-password/atur?token=…` lewat `src/server/services/email.ts` (`EMAIL_PROVIDER`: `console` = ditulis ke terminal, hanya di luar produksi; `resend` = Resend API lewat fetch). Tautan dibangun dari `APP_URL`, bukan header Host. Menyimpan password baru mengklaim token secara atomik, mengosongkan `mustChangePassword`, mencabut semua sesi, dan dicatat di audit (`admin.reset_password_request`, `admin.reset_password_email`).
 
 Persetujuan privasi disimpan di `Consent` dengan versi dokumen dan waktu.
 
@@ -544,7 +545,7 @@ Catatan:
 
 ### 8.x Laporan admin (`/admin/laporan`)
 
-- Statistik penggunaan per rentang tanggal WIB (bawaan 30 hari, maks. 366 hari) dari `ActivityEvent`; "responden aktif" = `userId` berbeda yang punya event di rentang itu.
+- Statistik penggunaan dan Aktivitas Harian per rentang tanggal WIB dari `ActivityEvent`; "responden aktif" = `userId` berbeda yang punya event di rentang itu. Rentang (`parseReportPeriod`): pilihan cepat `?periode=7` (bawaan) | `30` | `semua` (sejak pendaftaran/aktivitas pertama), atau tanggal manual `?dari=&sampai=` yang diutamakan; selalu maks. 366 hari. Kartu statistik, tabel, dan ekspor CSV memakai rentang yang sama.
 - Ringkasan evaluasi per kode responden (seluruh waktu): skor total Kuis Awal/Akhir versi terbaru yang dikirim, selisih bila keduanya lengkap, dan jumlah pemakaian (materi dibaca, hari checklist, catatan diare). Akun yang sudah dihapus tetap muncul dengan kodenya, tanpa data pemakaian. Rata-rata hanya statistik deskriptif.
 - Ekspor CSV `/admin/laporan/ekspor?jenis=evaluasi|aktivitas` dicatat di audit (`report.export`). Tidak ada nama, nomor HP, atau kode akses di halaman maupun file ekspor. Logika di `src/lib/report/summary.ts` (teruji unit).
 
@@ -581,10 +582,12 @@ Aturan penggunaan:
 - Dipanggil di server (Server Action pelacak/kalkulator) **dan** di client (umpan balik instan); hasil server adalah sumber kebenaran.
 - Kalkulator: jika `detectDangerSigns(...)` tidak kosong → kembalikan `{ kind: "danger", signs }` dan **tidak** membaca `GuidanceRule`.
 - Pelacak: catatan tetap disimpan, lalu respons membawa `signs` untuk menampilkan `DangerAlert`; event `danger.alert_shown` dicatat.
+- Ringkasan untuk tenaga kesehatan (`/fitur/pelacak/ringkasan`, TRACK-07): halaman siap cetak untuk anak aktif (`?hari=7|14|30`; bawaan sejak awal pemantauan yang berjalan, maks. 30 hari, atau 14 hari). Rekap per hari di `src/lib/tracker/summary.ts` (teruji unit) hanya menjumlahkan data yang dicatat; tidak ada label diagnosis atau penilaian membaik/memburuk. Header, footer, dan navigasi disembunyikan saat dicetak (`print:hidden`).
 - Fungsi hanya memetakan input yang dilaporkan ke daftar tanda; tidak menghitung skor dehidrasi dan tidak mengeluarkan label klinis.
 - Teks setiap tanda dan pesan rujukan berasal dari konten tanda bahaya yang disetujui; fallback teks statis ada di `src/content/copy/danger.ts`.
 - Ambang "muntah terus-menerus" pada pelacak ditentukan oleh peninjau klinis dan disimpan di `SiteSetting` (`danger.vomitThreshold`), tidak ditebak oleh developer.
 - Setiap perubahan wajib lulus `danger-signs.test.ts` (tabel kasus: setiap tanda tunggal, kombinasi, input kosong).
+- Panduan Takaran (`/fitur/panduan-takaran`, CALC-01..06): `src/server/actions/guidance.ts` membaca skrining (`readScreening`) **sebelum** usia (`parseCheckAge`), sehingga tanda bahaya tetap menghentikan alur walau usia salah isi; form client memeriksa seketika dan menyembunyikan tombol hasil. Usia otomatis dari anak aktif (dapat diubah); berat badan tidak ditanyakan karena aturan dipilih per usia (minimisasi data). Hasil hanya dari `VISIBLE_GUIDANCE` (`src/server/queries/guidance.ts`: `PUBLISHED` + `approvedById` terisi); pemilihan per usia di `src/lib/guidance/rules.ts` (`pickRules`, teruji unit): tidak ada aturan, aturan ganda, atau isi JSON rusak → pesan konsultasi, tidak pernah nilai bawaan.
 
 ## 10. Alur Konten dan Persetujuan Klinis
 
@@ -600,12 +603,14 @@ DRAFT ──(admin kirim)──▶ IN_REVIEW ──(peninjau klinis setuju)─�
 - Mengubah isi konten klinis yang sudah `IN_REVIEW`/`APPROVED`/`PUBLISHED` mengembalikannya ke `DRAFT` dan menghapus persetujuan; submateri langsung hilang dari responden sampai disetujui dan diterbitkan ulang. (Rancangan awal: versi draft terpisah sementara versi terbit tetap tampil. Belum dibangun; perlu model versi.) Menarik publikasi tanpa mengubah isi (`PUBLISHED → APPROVED`) tetap menyimpan persetujuan.
 - Materi (topik) hanya bisa diterbitkan bila punya minimal satu submateri yang terlihat responden. Topik `tanda-bahaya` tidak dikelola di sini; ia diarahkan ke `/tanda-bahaya`.
 - Setiap transisi status dicatat di `AuditLog`.
-- Tanya Jawab (`/admin/faq`) memakai alur yang sama: `FaqItem` punya `approvedById`/`approvedAt`/`publishedAt`, kategori tetap dari `src/content/copy/faq.ts`, dan halaman responden hanya membaca lewat `VISIBLE_FAQ`. Panel status editor materi dan FAQ memakai komponen bersama `WorkflowPanel`.
+- Panduan Takaran (`/admin/panduan`, ADMIN-04): `GuidanceRule` selalu diperlakukan `CLINICAL` (alur `workflow.ts` dengan kind tetap), isi `{ dose, howTo, notes, seekCare }` + minimal satu referensi (`src/lib/validation/guidance.ts`). Rentang usia (0–59 bulan, inklusif) tidak boleh beririsan dengan aturan lain bersubject sama yang belum diarsipkan; dicek saat simpan dan saat memulihkan dari arsip. Setiap simpan membatalkan persetujuan; panduan terbit tidak dapat dihapus.
+- Tanya Jawab (`/admin/faq`) memakai alur yang sama: `FaqItem` punya `approvedById`/`approvedAt`/`publishedAt`, kategori tetap dari `src/content/copy/faq.ts`, dan halaman responden hanya membaca lewat `VISIBLE_FAQ`. Panel status editor materi dan FAQ memakai komponen bersama `WorkflowPanel`. Pencarian Tanya Jawab (`/faq?q=`, FAQ-04) dicocokkan di JavaScript atas jawaban yang lolos `VISIBLE_FAQ` (`src/lib/faq/search.ts`: semua kata harus muncul, tanpa membedakan huruf besar/aksen, dengan beberapa sinonim sehari-hari seperti mencret → diare).
 - Checklist Harian (`/admin/checklist`, ADMIN-06) juga memakai alur yang sama dan `WorkflowPanel`. Item dikelompokkan per `scope` (`PREVENTION` setiap hari, `EPISODE` hanya saat episode diare aktif); item `EPISODE` wajib `CLINICAL`, dan teks item tidak boleh memuat angka takaran apa pun jenisnya (`src/lib/validation/checklist.ts`). Beranda, halaman checklist, dan aksi simpan responden hanya membaca lewat `VISIBLE_CHECKLIST_ITEM` (`src/server/queries/checklist.ts`: aktif, terbit, dan bila klinis sudah disetujui). Item yang pernah dicentang di `ChecklistDay` tidak dapat dihapus (riwayat responden menyimpan id-nya); nonaktifkan atau arsipkan saja.
 - Isi materi disimpan sebagai **blok JSON** (paragraph, heading, image, callout, list, steps) yang dirender oleh komponen sendiri, sehingga tidak ada HTML mentah dari admin yang dirender (aman dari XSS). Admin menulisnya dengan format teks sederhana (`## subjudul`, `- butir`, `1. langkah`, `> penting`, `![keterangan](/path.png)`) yang diurai `src/lib/content/lesson-body.ts`.
 - Ilustrasi diunggah ke object storage lewat presigned URL; hanya `image/png|jpeg|webp|svg+xml` (SVG disanitasi) maks 2 MB. (Belum dibangun: saat ini gambar materi hanya boleh berupa path file di `public/`.)
 - Halaman edukasi dirender dinamis (butuh session untuk progres baca); `revalidatePath` tetap dipanggil setiap konten berubah.
 - Progres baca: tombol "Sudah Paham, Lanjut" menyimpan `LessonProgress`; setiap tampilan submateri dicatat sebagai `ActivityEvent` `lesson.view` (dipakai dashboard admin).
+- Bacaan pilihan di beranda (HOME-08, `getFeaturedLesson`): submateri terbit berikutnya yang belum dibaca pengguna, menurut urutan materi; kartu tidak tampil bila semua sudah dibaca. Tidak ada pengaturan manual oleh admin.
 
 ## 11. Pengingat dan Notifikasi
 
@@ -620,6 +625,16 @@ DRAFT ──(admin kirim)──▶ IN_REVIEW ──(peninjau klinis setuju)─�
 
 Catatan iOS: web push di Safari iOS hanya bekerja jika website ditambahkan ke Home Screen (PWA). Tampilkan petunjuk "Tambahkan ke Layar Utama" bagi pengguna iOS.
 
+Status implementasi: langkah 1–5 sudah dibangun, dengan penyesuaian berikut.
+
+- Web push: `public/sw.js` (hanya notifikasi, tanpa cache halaman), manifest `src/app/manifest.ts`, ikon dari logo (`src/components/layout/app-icon.tsx` → `/icon-192.png`, `/icon-512.png`, `/apple-icon`). Langganan lewat Server Action `src/server/actions/push.ts` (bukan `/api/push/subscribe`); tombol `PushToggle` di `/fitur/pengingat` tampil hanya bila `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` diatur, dengan petunjuk Layar Utama untuk iOS. Endpoint langganan dibatasi ke layanan push resmi (FCM, Mozilla, Apple, WNS) di `src/lib/validation/push.ts` untuk mencegah SSRF.
+- Cron `/api/cron/reminders` (GET/POST, `Authorization: Bearer CRON_SECRET`, dibandingkan waktu-konstan; tanpa `CRON_SECRET` selalu 401). Keputusan kirim di `pushDecision` (`src/lib/reminders/schedule.ts`, teruji unit): satu kali per jadwal (`lastSentAt` < `dueAt`), diklaim atomik dengan `updateMany` sebelum dikirim. **Berbeda dari rancangan awal:** cron tidak memajukan `dueAt` pengingat harian; jadwal maju saat pengguna menekan "Sudah", agar pengingat tetap tampil in-app sampai ditangani. Pengingat yang terlambat > 12 jam tidak dikirim lagi.
+- Penjadwal di produksi: Vercel Cron (`vercel.json`) atau cron sistem, misalnya `*/5 * * * * curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://<domain>/api/cron/reminders`.
+
+- `/fitur/pengingat` (daftar: Saatnya sekarang, Akan datang, Selesai/nonaktif; template contoh dari `src/content/copy/reminder.ts`), `/fitur/pengingat/baru`, `/fitur/pengingat/[id]`. Tanggal & jam diisi terpisah dan dibaca sebagai WIB (`src/lib/validation/reminder.ts`).
+- Jadwal di `src/lib/reminders/schedule.ts` (teruji unit): "Sudah" pada pengingat sekali mengisi `completedAt`; pada pengingat harian memajukan `dueAt` ke jadwal berikutnya pada jam yang sama. Pengingat harian dengan jam yang sudah lewat dimulai besok; pengingat sekali di masa lalu ditolak.
+- In-app: beranda menampilkan kartu "Pengingat Saat Ini" dan ikon lonceng di header memberi angka pengingat jatuh tempo (`countDueReminders`, dihitung di layout).
+
 ## 12. Keamanan
 
 | Area | Implementasi |
@@ -633,7 +648,7 @@ Catatan iOS: web push di Safari iOS hanya bekerja jika website ditambahkan ke Ho
 | Password admin | Hash scrypt (`node:crypto`), minimal 12 karakter; tidak pernah di-log |
 | Kode akses | HMAC-SHA256 + pepper untuk login, AES-256-GCM untuk tampilan; kunci terpisah di env; dapat dibuat ulang bila bocor |
 | Logging | Logger terstruktur dengan redaksi PII (`phoneNumber`, `email`, `accessCode`, `nickname`, `notes`) |
-| Audit | `AuditLog` untuk aksi admin dan ekspor data |
+| Audit | `AuditLog` untuk aksi admin dan ekspor data; dibaca di `/admin/audit` (khusus Super Admin, filter kelompok & admin, 50 per halaman). Label aksi di `src/lib/audit/describe.ts` (teruji unit; aksi baru di `logAudit` perlu label di sana). Target responden hanya ditampilkan sebagai kode responden, tidak pernah nama/nomor HP; konten ditautkan ke editornya. |
 | Secrets | Variabel lingkungan; tidak ada secret di repo |
 | Backup | Backup database harian terenkripsi, retensi 14 hari, uji restore sebelum uji coba |
 | Retensi | Cron `/api/cron/retention` menganonimkan/menghapus data sesuai masa simpan yang ditetapkan (PRD Q5) |
@@ -644,6 +659,8 @@ Catatan iOS: web push di Safari iOS hanya bekerja jika website ditambahkan ke Ho
 |---|---|
 | Local | `npm run db:local` (MongoDB replica set lewat `mongodb-memory-server`, data di `.mongo-data/`); email mode console (tautan reset password admin ditulis ke terminal) |
 | Staging | Data dummy, uji validasi materi oleh nakes, uji usability |
+
+Data contoh: `npm run db:demo` (`prisma/demo.ts`) membuat 3 responden contoh (nomor HP `0811-0000-000x`, kode akses dicetak di terminal), submateri `contoh-*`, kuis `[CONTOH]` (Kuis Awal dibuka, dua jawaban terkirim dengan isian menunggu penilaian), item checklist `[Contoh]` dan panduan contoh. Konten klinis contoh hanya `DRAFT`/`IN_REVIEW`, tanpa persetujuan dan tanpa angka takaran. Perintah ini selalu menghapus data contoh lama lebih dulu; `npm run db:demo -- --hapus` hanya menghapus dan mengembalikan `Counter` peserta. **Wajib dijalankan sebelum penelitian dimulai.** Penanda dicocokkan di JavaScript, bukan dengan `startsWith` Prisma (di MongoDB menjadi regex tanpa escape).
 | Production | Uji coba penelitian |
 
 Opsi hosting (dipilih berdasarkan PRD Q7):

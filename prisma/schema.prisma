@@ -115,6 +115,7 @@ model User {
   pushSubscriptions PushSubscription[]
   lessonProgress    LessonProgress[]
   participants      Participant[] // selalu tepat satu untuk responden
+  passwordResets    AdminPasswordReset[]
 
   @@index([role, createdAt])
 }
@@ -126,6 +127,19 @@ model Session {
   expiresAt DateTime
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Reset password admin lewat email (AUTH-08). Token mentah hanya ada di tautan email; sekali pakai, 30 menit.
+model AdminPasswordReset {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String    @db.ObjectId
+  tokenHash String    @unique // SHA-256 dari token
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -315,13 +329,15 @@ model LessonProgress {
 model GuidanceRule {
   id           String        @id @default(auto()) @map("_id") @db.ObjectId
   subject      String // "ORALIT" | "ZINC"
-  minAgeMonths Int
-  maxAgeMonths Int
-  content      Json
+  minAgeMonths Int // inklusif
+  maxAgeMonths Int // inklusif; rentang tidak boleh tumpang tindih per subject (src/lib/guidance/rules.ts)
+  content      Json // { dose, howTo, notes, seekCare }: teks yang ditulis tenaga kesehatan
   references   String[]
+  // Selalu konten klinis: terbit hanya setelah disetujui peninjau klinis.
   status       ContentStatus @default(DRAFT)
   approvedById String?       @db.ObjectId
   approvedAt   DateTime?
+  publishedAt  DateTime?
 }
 
 model FaqItem {

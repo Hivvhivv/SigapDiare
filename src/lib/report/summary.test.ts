@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildParticipantRows, dailyActivity, parseRange, summarizeScores } from "./summary";
+import { buildParticipantRows, dailyActivity, parseRange, parseReportPeriod, summarizeScores } from "./summary";
 
 describe("parseRange", () => {
   it("bawaan 30 hari terakhir sampai hari ini", () => {
@@ -85,6 +85,37 @@ describe("buildParticipantRows & summarizeScores", () => {
       posttest: { n: 0, mean: null },
       paired: { n: 0, meanDifference: null },
       pendingGrading: 0,
+    });
+  });
+});
+
+describe("parseReportPeriod", () => {
+  const today = "2026-12-01";
+
+  it("bawaan 7 hari terakhir termasuk hari ini", () => {
+    const range = parseReportPeriod({}, today, "2026-11-01");
+    expect(range).toMatchObject({ from: "2026-11-25", to: today, period: "7", capped: false });
+    expect(range.days).toHaveLength(7);
+  });
+
+  it("pilihan 30 hari; nilai periode tak dikenal kembali ke 7 hari", () => {
+    expect(parseReportPeriod({ periode: "30" }, today, null)).toMatchObject({ from: "2026-11-02", period: "30" });
+    expect(parseReportPeriod({ periode: "90" }, today, null)).toMatchObject({ from: "2026-11-25", period: "7" });
+  });
+
+  it("seluruhnya: sejak data pertama, dibatasi 366 hari", () => {
+    expect(parseReportPeriod({ periode: "semua" }, today, "2026-10-15")).toMatchObject({ from: "2026-10-15", to: today, period: "semua", capped: false });
+    const long = parseReportPeriod({ periode: "semua" }, today, "2024-01-01");
+    expect(long.days).toHaveLength(366);
+    expect(long.capped).toBe(true);
+    expect(parseReportPeriod({ periode: "semua" }, today, null)).toMatchObject({ from: today, to: today });
+  });
+
+  it("tanggal manual diutamakan di atas periode", () => {
+    expect(parseReportPeriod({ periode: "semua", dari: "2026-11-10", sampai: "2026-11-20" }, today, "2026-01-01")).toMatchObject({
+      from: "2026-11-10",
+      to: "2026-11-20",
+      period: "kustom",
     });
   });
 });

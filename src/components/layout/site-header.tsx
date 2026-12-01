@@ -6,11 +6,11 @@ import { initials } from "@/lib/utils";
 import { Logo } from "./logo";
 import { DesktopNavLinks } from "./nav-links";
 
-export type HeaderUser = { name: string } | null;
+export type HeaderUser = { name: string; dueReminders: number } | null;
 
 export function SiteHeader({ user }: { user: HeaderUser }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-outline-variant/60 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.06)]">
+    <header className="sticky top-0 z-30 print:hidden border-b border-outline-variant/60 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.06)]">
       <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-3 px-4 lg:h-[72px] lg:px-8">
         <Logo href={user ? "/beranda" : "/"} />
         {user && <DesktopNavLinks />}
@@ -27,10 +27,18 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
             <>
               <Link
                 href="/fitur/pengingat"
-                aria-label="Pengingat"
-                className="flex size-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container"
+                aria-label={user.dueReminders > 0 ? `Pengingat, ${user.dueReminders} saatnya sekarang` : "Pengingat"}
+                className="relative flex size-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container"
               >
                 <Bell aria-hidden className="size-5" />
+                {user.dueReminders > 0 && (
+                  <span
+                    aria-hidden
+                    className="absolute top-0.5 right-0.5 flex min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[0.75rem] leading-5 font-bold text-white"
+                  >
+                    {user.dueReminders > 9 ? "9+" : user.dueReminders}
+                  </span>
+                )}
               </Link>
               <UserMenu name={user.name} />
             </>

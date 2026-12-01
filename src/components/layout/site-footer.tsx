@@ -23,7 +23,7 @@ function FooterColumn({ title, links }: { title: string; links: { href: string; 
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-outline-variant bg-surface">
+    <footer className="mt-16 border-t border-outline-variant bg-surface print:hidden">
       <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-8 lg:py-16">
         <div className="flex flex-col gap-3">
           <Logo tagline={false} />
@@ -61,7 +61,7 @@ export function SiteFooter() {
           </p>
         </div>
       </div>
-      <div className="pb-6 text-center">
+      <div className="pb-6 text-center print:hidden">
         <Link
           href="/admin/masuk"
           className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-caption text-on-surface-variant hover:text-on-surface hover:underline"

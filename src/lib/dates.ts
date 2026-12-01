@@ -14,6 +14,12 @@ export function nowJakartaLocalInput(): string {
   return utcToJakartaLocalInput(new Date());
 }
 
+/** Jam bulat berikutnya sebagai nilai <input type="datetime-local"> WIB (bawaan form pengingat). */
+export function nextHourJakartaLocalInput(now = new Date()): string {
+  const hour = 60 * 60 * 1000;
+  return utcToJakartaLocalInput(new Date(Math.ceil(now.getTime() / hour) * hour));
+}
+
 /** Date UTC → nilai <input type="datetime-local"> dalam WIB. */
 export function utcToJakartaLocalInput(date: Date | null | undefined): string {
   if (!date) return "";

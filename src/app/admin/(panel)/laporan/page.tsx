@@ -1,9 +1,10 @@
 import { Download } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { inputClass } from "@/components/ui/field";
-import { ACTIVITY_COLUMNS } from "@/lib/report/summary";
+import { ACTIVITY_COLUMNS, MAX_RANGE_DAYS, REPORT_PERIODS } from "@/lib/report/summary";
 import { cn } from "@/lib/utils";
 import { requireAdmin } from "@/server/guards";
 import { getEvaluationReport, getUsageReport, reportRange } from "@/server/queries/report";
@@ -33,10 +34,10 @@ function Score({ result }: { result: { totalScore: number | null; submittedAt: D
 export default async function AdminReportPage(props: PageProps<"/admin/laporan">) {
   await requireAdmin();
   const search = await props.searchParams;
-  const range = reportRange(search.dari, search.sampai);
+  const range = await reportRange(search);
   const [usage, evaluation] = await Promise.all([getUsageReport(range), getEvaluationReport()]);
   const { summary } = evaluation;
-  const rangeQuery = `dari=${range.from}&sampai=${range.to}`;
+  const rangeQuery = range.period === "kustom" ? `dari=${range.from}&sampai=${range.to}` : `periode=${range.period}`;
 
   const stats = [
     { label: "Pendaftar baru", value: usage.newRespondents },
@@ -63,20 +64,42 @@ export default async function AdminReportPage(props: PageProps<"/admin/laporan">
               {longDate.format(asDate(range.from))} – {longDate.format(asDate(range.to))} (WIB)
             </p>
           </div>
-          <form method="get" className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1 text-label font-semibold">
-              Dari
-              <input type="date" name="dari" defaultValue={range.from} max={range.to} className={cn(inputClass, "w-auto font-normal")} />
-            </label>
-            <label className="flex flex-col gap-1 text-label font-semibold">
-              Sampai
-              <input type="date" name="sampai" defaultValue={range.to} className={cn(inputClass, "w-auto font-normal")} />
-            </label>
-            <button type="submit" className={buttonClass("tonal")}>
-              Terapkan
-            </button>
-          </form>
+          <div className="flex flex-col gap-3">
+            <nav aria-label="Rentang laporan" className="flex flex-wrap gap-2">
+              {REPORT_PERIODS.map((period) => (
+                <Link
+                  key={period.key}
+                  href={period.key === "7" ? "/admin/laporan" : `/admin/laporan?periode=${period.key}`}
+                  aria-current={range.period === period.key ? "page" : undefined}
+                  className={cn(
+                    "inline-flex h-11 items-center rounded-full border px-4 text-label font-semibold",
+                    range.period === period.key ? "border-primary-600 bg-primary-600 text-white" : "border-outline-variant bg-surface hover:bg-surface-container",
+                  )}
+                >
+                  {period.label}
+                </Link>
+              ))}
+            </nav>
+            <form method="get" className="flex flex-wrap items-end gap-3">
+              <label className="flex flex-col gap-1 text-label font-semibold">
+                Dari
+                <input type="date" name="dari" defaultValue={range.from} max={range.to} className={cn(inputClass, "w-auto font-normal")} />
+              </label>
+              <label className="flex flex-col gap-1 text-label font-semibold">
+                Sampai
+                <input type="date" name="sampai" defaultValue={range.to} className={cn(inputClass, "w-auto font-normal")} />
+              </label>
+              <button type="submit" className={buttonClass("tonal")}>
+                Terapkan tanggal
+              </button>
+            </form>
+          </div>
         </div>
+        {range.capped && (
+          <Callout variant="info">
+            Data lebih lama dari {MAX_RANGE_DAYS} hari tidak ditampilkan. Pilih tanggal manual untuk melihat periode sebelumnya.
+          </Callout>
+        )}
 
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map((stat) => (

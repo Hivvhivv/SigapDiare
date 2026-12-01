@@ -30,3 +30,14 @@ export const CONDITION_LABEL = { ACTIVE: "Aktif", FUSSY: "Rewel", LETHARGIC: "Sa
 
 export const TRACKER_DISCLAIMER =
   "Catatan ini membantu Ayah/Bunda dan tenaga kesehatan melihat perubahan kondisi si kecil. SIGAP DIARE tidak menentukan diagnosis atau tingkat dehidrasi.";
+
+// Ringkasan untuk tenaga kesehatan (TRACK-07).
+export const SUMMARY_COPY = {
+  title: "Ringkasan Catatan Diare",
+  intro: "Tunjukkan halaman ini kepada dokter, bidan, atau perawat, atau cetak/simpan sebagai PDF.",
+  forHealthWorker:
+    "Untuk tenaga kesehatan: data di bawah dicatat sendiri oleh orang tua/pengasuh melalui SIGAP DIARE, apa adanya. Bukan hasil pemeriksaan atau diagnosis.",
+  print: "Cetak / Simpan PDF",
+  empty: "Belum ada catatan pada rentang waktu ini.",
+  vomitNotRecorded: "–",
+};

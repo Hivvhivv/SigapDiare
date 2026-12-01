@@ -1,5 +1,9 @@
 import {
   ArrowLeftRight,
+  ArrowRight,
+  BellRing,
+  BookOpen,
+  Check,
   CircleQuestionMark,
   ClipboardCheck,
   Droplets,
@@ -23,8 +27,11 @@ import { TAGLINE_SHORT } from "@/content/copy/site";
 import { formatAge, formatDateTimeId } from "@/lib/dates";
 import { PHASE_FRIENDLY_LABEL } from "@/lib/eval/window";
 import { firstName } from "@/lib/friendly";
+import { reminderAction } from "@/server/actions/reminder";
 import { requireRespondent } from "@/server/guards";
+import { getFeaturedLesson } from "@/server/queries/content";
 import { getHomeData } from "@/server/queries/home";
+import { getDueReminders } from "@/server/queries/reminders";
 import { getSupportWhatsapp } from "@/server/queries/settings";
 
 export const metadata: Metadata = { title: "Beranda" };
@@ -33,7 +40,12 @@ const CONSISTENCY_LABEL = { NORMAL: "Normal", SOFT: "Lembek", WATERY: "Cair" } a
 
 export default async function HomePage() {
   const user = await requireRespondent();
-  const [data, whatsapp] = await Promise.all([getHomeData(user), getSupportWhatsapp()]);
+  const [data, whatsapp, dueReminders, featured] = await Promise.all([
+    getHomeData(user),
+    getSupportWhatsapp(),
+    getDueReminders(user.id),
+    getFeaturedLesson(user.id),
+  ]);
   if (!data) return null;
   const { child, lastEntry, episode, checklist, openInstrument, greeting } = data;
 
@@ -112,6 +124,40 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {dueReminders.length > 0 && (
+        <section aria-labelledby="reminders-title" className="flex flex-col gap-3 rounded-xl border-2 border-warning-border bg-warning-soft p-5">
+          <h2 id="reminders-title" className="flex items-center gap-2 text-h3 font-bold">
+            <BellRing aria-hidden className="size-6 text-warning-strong" />
+            Pengingat Saat Ini
+          </h2>
+          <ul className="flex flex-col gap-2">
+            {dueReminders.map((reminder) => (
+              <li key={reminder.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface p-3">
+                <span className="flex flex-col">
+                  <span className="text-body font-semibold">{reminder.title}</span>
+                  <span className="text-caption text-on-surface-variant">{formatDateTimeId(reminder.dueAt, user.timezone)} WIB</span>
+                </span>
+                <form action={reminderAction}>
+                  <input type="hidden" name="reminderId" value={reminder.id} />
+                  <input type="hidden" name="op" value="done" />
+                  <input type="hidden" name="back" value="/beranda" />
+                  <button
+                    type="submit"
+                    className="inline-flex h-11 items-center gap-1.5 rounded-full bg-primary-600 px-4 text-label font-semibold text-white hover:bg-primary-700"
+                  >
+                    <Check aria-hidden className="size-5" />
+                    Sudah
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+          <ButtonLink href="/fitur/pengingat" variant="text" size="sm" className="w-fit">
+            Lihat semua pengingat
+          </ButtonLink>
+        </section>
+      )}
+
       {/* Mobile: kartu dokter dinaikkan agar cepat terlihat */}
       <div className="lg:hidden">
         <DoctorCard />
@@ -129,6 +175,27 @@ export default async function HomePage() {
           <DoctorCard />
         </div>
       </div>
+
+      {featured && (
+        <section aria-labelledby="featured-title" className="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-100">
+              <BookOpen aria-hidden className="size-6 text-primary-700" />
+            </span>
+            <div>
+              <p className="text-eyebrow font-bold tracking-[0.08em] text-primary-700 uppercase">Bacaan Pilihan · {featured.topicTitle}</p>
+              <h2 id="featured-title" className="text-h3 font-bold">
+                {featured.title}
+              </h2>
+              {featured.excerpt && <p className="text-body text-on-surface-variant">{featured.excerpt}</p>}
+            </div>
+          </div>
+          <ButtonLink href={featured.href} variant="outlined" className="shrink-0">
+            Baca Selengkapnya
+            <ArrowRight aria-hidden className="size-5" />
+          </ButtonLink>
+        </section>
+      )}
 
       {openInstrument && (
         <section className="flex flex-col gap-4 rounded-xl bg-gradient-to-r from-primary-700 to-primary-600 p-6 text-white sm:flex-row sm:items-center sm:justify-between lg:p-8">
