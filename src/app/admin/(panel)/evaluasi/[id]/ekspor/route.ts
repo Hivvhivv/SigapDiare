@@ -67,7 +67,7 @@ export async function GET(_request: NextRequest, ctx: RouteContext<"/admin/evalu
   });
 
   await logAudit(admin.id, "eval.export", instrument.id, { rows: rows.length });
-  const filename = `sigap-diare_${PHASE_SLUG[instrument.phase]}_v${instrument.version}_${localDateString(new Date()).replaceAll("-", "")}.csv`;
+  const filename = `diakita_${PHASE_SLUG[instrument.phase]}_v${instrument.version}_${localDateString(new Date()).replaceAll("-", "")}.csv`;
   return new Response(toCsv([header, ...rows]), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

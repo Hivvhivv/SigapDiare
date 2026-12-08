@@ -1,4 +1,4 @@
-// Skema database SIGAP DIARE (MongoDB). Lihat ARCHITECTURE.md §7.
+// Skema database DiaKita (MongoDB). Lihat ARCHITECTURE.md §7.
 //
 // Catatan MongoDB:
 // - Prisma butuh MongoDB dalam mode replica set (Atlas sudah begitu secara bawaan).

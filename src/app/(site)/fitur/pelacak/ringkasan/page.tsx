@@ -76,7 +76,7 @@ export default async function TrackerSummaryPage(props: PageProps<"/fitur/pelaca
               </dd>
             </div>
           </dl>
-          <p className="mt-3 text-caption text-on-surface-variant">Dibuat {formatDateTimeId(summary.to, user.timezone)} WIB dari SIGAP DIARE.</p>
+          <p className="mt-3 text-caption text-on-surface-variant">Dibuat {formatDateTimeId(summary.to, user.timezone)} WIB dari DiaKita.</p>
         </section>
 
         <Callout variant="disclaimer">{SUMMARY_COPY.forHealthWorker}</Callout>

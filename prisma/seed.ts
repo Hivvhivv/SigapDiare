@@ -1,4 +1,4 @@
-// Data awal SIGAP DIARE. Aman dijalankan berulang (idempoten).
+// Data awal DiaKita. Aman dijalankan berulang (idempoten).
 // TIDAK berisi angka dosis apa pun (CLAUDE.md aturan keselamatan no. 2).
 import "dotenv/config";
 import { PrismaClient, type ContentKind, type ContentStatus } from "@prisma/client";
@@ -73,7 +73,7 @@ const FAQ: { category: string; question: string; answer: string; kind: ContentKi
     category: "Pencegahan",
     question: "Bagaimana cara mencegah diare?",
     answer:
-      "Menjaga kebersihan tangan, makanan, air, dan lingkungan merupakan langkah penting untuk membantu mencegah diare pada anak. Ibu dapat memakai Checklist Harian di SIGAP DIARE untuk membiasakannya.",
+      "Menjaga kebersihan tangan, makanan, air, dan lingkungan merupakan langkah penting untuk membantu mencegah diare pada anak. Ibu dapat memakai Checklist Harian di DiaKita untuk membiasakannya.",
     kind: "GENERAL",
     status: "PUBLISHED",
   },
@@ -120,7 +120,7 @@ async function seedAdmin() {
     return;
   }
   await db.user.create({
-    data: { name: "Super Admin SIGAP DIARE", email, role: "SUPER_ADMIN", passwordHash: await hashPassword(password) },
+    data: { name: "Super Admin DiaKita", email, role: "SUPER_ADMIN", passwordHash: await hashPassword(password) },
   });
   console.log(`Super Admin ${email} dibuat.`);
 }

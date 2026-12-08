@@ -8,7 +8,7 @@ import { getSupportContact, getSupportWhatsapp } from "@/server/queries/settings
 export const metadata: Metadata = { title: "Lupa Kode Akses" };
 
 const WA_MESSAGE =
-  "Halo Admin SIGAP DIARE, saya lupa kode akses.\nNama: \nNomor HP terdaftar: ";
+  "Halo Admin DiaKita, saya lupa kode akses.\nNama: \nNomor HP terdaftar: ";
 
 export default async function ForgotCodePage() {
   const [whatsapp, contact] = await Promise.all([getSupportWhatsapp(), getSupportContact()]);
@@ -17,7 +17,7 @@ export default async function ForgotCodePage() {
     <AuthCard
       illustration="tanya-jawab"
       title="Lupa Kode Akses?"
-      description="Hubungi admin SIGAP DIARE dan sebutkan nama serta nomor HP yang dipakai saat mendaftar."
+      description="Hubungi admin DiaKita dan sebutkan nama serta nomor HP yang dipakai saat mendaftar."
     >
       <div className="flex flex-col gap-4">
         <div className="flex justify-center">

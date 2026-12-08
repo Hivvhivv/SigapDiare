@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 
 // Harus sama dengan E2E_ADMIN di tests/e2e/helpers.ts.
-const E2E_ADMIN = { email: "e2e-admin@sigapdiare.test", password: "e2e-password-rahasia" };
+const E2E_ADMIN = { email: "e2e-admin@diakita.test", password: "e2e-password-rahasia" };
 const port = process.env.E2E_PORT ?? "3100";
 
 const replSet = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: "wiredTiger" } });

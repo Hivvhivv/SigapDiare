@@ -1,4 +1,4 @@
-# DESIGN.md: SIGAP DIARE Design System
+# DESIGN.md: DiaKita Design System
 
 Design system ini mengikuti referensi **"Pediatric Health & Caregiver Support"** (palet Primary/Secondary/Tertiary/Neutral dan Plus Jakarta Sans). Referensi tersebut **menggantikan** palet dan font pada bagian 18 dokumen desain master (biru #2879C7, Poppins/Nunito Sans). Nuansa yang diminta dokumen master tetap dipertahankan: biru cerah, banyak putih/biru pastel, hijau untuk informasi positif, kuning untuk perhatian, merah untuk tanda bahaya.
 
@@ -109,7 +109,7 @@ Ukuran isi mengikuti kebutuhan keterbacaan dokumen master (isi 17–19 px, label
 
 | Token | Mobile (size/line-height) | Desktop (≥ 1024 px) | Bobot | Contoh |
 |---|---|---|---|---|
-| `display` | 32 / 40 | 40 / 48 | 700 | Hero "Selamat Datang di SIGAP DIARE!" |
+| `display` | 32 / 40 | 40 / 48 | 700 | Hero "Selamat Datang di DiaKita!" |
 | `h1` | 28 / 36 | 32 / 40 | 700 | Judul halaman |
 | `h2` | 24 / 32 | 28 / 36 | 700 | Judul section / materi |
 | `h3` | 20 / 28 | 22 / 30 | 700 | Judul kartu, submateri |
@@ -274,7 +274,7 @@ Seluruh kartu yang dapat diklik memiliki area klik penuh dan state hover `surfac
 
 **Header (desktop ≥ 1024 px)**: tinggi 72 px, latar putih, elevasi 1, sticky.
 
-- Kiri: logo SIGAP DIARE (ikon + wordmark dengan tagline kecil).
+- Kiri: logo DiaKita (ikon + wordmark dengan tagline kecil).
 - Tengah: Beranda, Edukasi Diare, Fitur & Pemantauan, Evaluasi Pengetahuan, FAQ. Item aktif berbentuk pill `primary-600` dengan teks putih; item lain teks `on-surface-variant` dengan hover latar `surface-container`.
 - Kanan: tombol pill **Tanda Bahaya** (latar `danger-soft`, border `danger-border`, ikon `emergency` dan teks `danger-strong`), icon button lonceng (pengingat, badge jumlah jatuh tempo), avatar + nama pengguna + keterangan peran ("Bunda") dengan dropdown Profil, Pengaturan, Keluar.
 
@@ -289,11 +289,11 @@ Seluruh kartu yang dapat diklik memiliki area klik penuh dan state hover `surfac
 - Latar `surface`, border atas `outline-variant`, padding vertikal 32 px (desktop 64 px). Di mobile beri padding bawah tambahan agar tidak tertutup bottom nav.
 - **Di bawah 1024 px footer ringkas**: hanya logo + catatan medis, kartu Layanan Darurat, bar bawah, dan Login Admin. Kolom tautan Edukasi/Fitur hanya di desktop karena menu yang sama sudah ada di tab bar.
 - 4 kolom desktop, 2 kolom tablet, bertumpuk di mobile:
-  1. Logo + deskripsi singkat SIGAP DIARE + catatan "Materi mengacu pada pedoman kesehatan dan ditinjau tenaga kesehatan".
+  1. Logo + deskripsi singkat DiaKita + catatan "Materi mengacu pada pedoman kesehatan dan ditinjau tenaga kesehatan".
   2. **Edukasi & Penanganan**: Mengenal Diare, Pencegahan Diare, Panduan LINTAS DIARE, Gejala & Tanda Bahaya.
   3. **Fitur Pendamping**: Panduan Takaran, Pelacak Diare, Checklist Harian, Pengingat SIGAP, Evaluasi Pengetahuan.
   4. **Layanan Darurat**: kartu `danger-soft` berisi ikon telepon, "Hotline Darurat 119" (tautan `tel:119`), dan "Segera ke puskesmas/rumah sakit terdekat bila ada tanda bahaya".
-- Bar bawah (`caption`, `on-surface-variant`): "© 2026 SIGAP DIARE" di kiri; Bantuan · Kebijakan Privasi di kanan.
+- Bar bawah (`caption`, `on-surface-variant`): "© 2026 DiaKita" di kiri; Bantuan · Kebijakan Privasi di kanan.
 - **Login Admin**: tepat di bawah bar footer, terpusat, teks `caption` `on-surface-variant` dengan ikon `admin_panel_settings` 16 px, menuju `/admin/masuk`. Sengaja tidak menonjol.
 - Jangan menampilkan logo Kemenkes atau instansi lain tanpa izin tertulis.
 
@@ -448,7 +448,7 @@ Desktop:
 │ CTA BANNER: Uji Pemahaman Bunda Sekarang          [Mulai Evaluasi]   │
 ├──────────────────────────────────────────────────────────────────────┤
 │ Footer 4 kolom (lihat §6.8)                                          │
-│ © 2026 SIGAP DIARE                         Bantuan · Kebijakan Privasi│
+│ © 2026 DiaKita                         Bantuan · Kebijakan Privasi│
 ├──────────────────────────────────────────────────────────────────────┤
 │                          🛡 Login Admin                               │
 └──────────────────────────────────────────────────────────────────────┘
@@ -503,7 +503,7 @@ Penyesuaian keselamatan dari mockup (wajib):
 **Masuk responden** (`/masuk`)
 
 - Kartu terpusat maks. 440 px di atas latar `background`, ilustrasi kecil di atas judul.
-- Judul "Masuk ke SIGAP DIARE"; subjudul "Masukkan kode akses yang Anda terima saat mendaftar."
+- Judul "Masuk ke DiaKita"; subjudul "Masukkan kode akses yang Anda terima saat mendaftar."
 - Satu field **Kode Akses** (8 angka): tinggi 56 px, teks 22 px 700, `tracking-[0.2em]`, `tabular-nums`, rata tengah, placeholder "8 angka", `inputmode="numeric"` (keyboard angka di HP), hanya menerima angka dan otomatis menyisipkan tanda hubung setelah 4 angka (`1234-5678`), `autocomplete="off"`.
 - Tombol Primary penuh "Masuk"; tautan "Lupa kode akses?" dan "Belum punya akun? Daftar".
 - Error: "Kode akses tidak ditemukan. Periksa kembali atau gunakan Lupa kode akses."
@@ -512,7 +512,7 @@ Penyesuaian keselamatan dari mockup (wajib):
 
 **Pilih Anak** (`/profil/anak`, tujuan tombol "Ganti Anak" di beranda dan profil): tombol kembali ke Beranda, daftar kartu anak (avatar inisial, nama, usia, jenis kelamin; anak aktif diberi border `primary-600` + chip "Anak Aktif" + tanda "Dipilih"), tombol Primary "Pilih" pada anak lain yang langsung kembali ke Beranda, dan tombol tonal "Tambah Anak" di bawah. **Tidak ada tombol Keluar** di halaman ini; tombol Keluar di halaman Profil berada di kotak Data Ibu (atas), bukan di bawah daftar anak.
 
-**Lupa kode** (`/lupa-kode`): ilustrasi kecil, teks "Hubungi admin SIGAP DIARE dan sebutkan nama serta nomor HP yang Anda daftarkan.", tombol Primary "Hubungi Admin via WhatsApp" (tautan `https://wa.me/{nomor}` dengan pesan awal tanpa data kesehatan), dan tombol Outlined "Kembali ke Masuk".
+**Lupa kode** (`/lupa-kode`): ilustrasi kecil, teks "Hubungi admin DiaKita dan sebutkan nama serta nomor HP yang Anda daftarkan.", tombol Primary "Hubungi Admin via WhatsApp" (tautan `https://wa.me/{nomor}` dengan pesan awal tanpa data kesehatan), dan tombol Outlined "Kembali ke Masuk".
 
 **Pendaftaran berhasil** (`/daftar/berhasil`)
 
@@ -523,7 +523,7 @@ Penyesuaian keselamatan dari mockup (wajib):
 
 **Login Admin** (`/admin/masuk`)
 
-- Tata letak sederhana dengan header Inverted (`neutral-800`) bertuliskan "SIGAP DIARE · Admin" agar jelas berbeda dari halaman responden.
+- Tata letak sederhana dengan header Inverted (`neutral-800`) bertuliskan "DiaKita · Admin" agar jelas berbeda dari halaman responden.
 - Field Email dan Password (tombol tampil/sembunyi), tombol Inverted penuh "Masuk sebagai Admin", tautan "Lupa password?". Tidak ada tautan Daftar.
 
 **Admin · Responden** (`/admin/responden`)

@@ -23,7 +23,7 @@ function ensureConfigured() {
   if (configured) return true;
   const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } = process.env;
   if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return false;
-  webpush.setVapidDetails(VAPID_SUBJECT || "mailto:admin@sigapdiare.local", VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+  webpush.setVapidDetails(VAPID_SUBJECT || "mailto:admin@diakita.local", VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
   configured = true;
   return true;
 }
@@ -58,7 +58,7 @@ export async function sendTestPush(userId: string) {
   const subscriptions = await db.pushSubscription.findMany({ where: { userId } });
   const results = await Promise.all(
     subscriptions.map((s) =>
-      sendTo(s, { title: "SIGAP DIARE", body: "Notifikasi pengingat sudah aktif di perangkat ini.", url: "/fitur/pengingat", tag: "uji" }),
+      sendTo(s, { title: "DiaKita", body: "Notifikasi pengingat sudah aktif di perangkat ini.", url: "/fitur/pengingat", tag: "uji" }),
     ),
   );
   return { sent: results.filter((r) => r === "sent").length };
@@ -157,7 +157,7 @@ export async function dispatchEvalNotices(now = new Date()) {
       summary.recipients++;
       const label = PHASE_FRIENDLY_LABEL[phase];
       for (const subscription of subscriptions.filter((s) => s.userId === userId)) {
-        const result = await sendTo(subscription, { title: "SIGAP DIARE", body: EVAL_NOTICE_COPY[kind](label), url: "/evaluasi", tag: `kuis-${instrument.id}` });
+        const result = await sendTo(subscription, { title: "DiaKita", body: EVAL_NOTICE_COPY[kind](label), url: "/evaluasi", tag: `kuis-${instrument.id}` });
         summary[result]++;
       }
     }

@@ -1,10 +1,10 @@
 # CLAUDE.md
 
-Panduan untuk Claude Code saat bekerja di repository SIGAP DIARE.
+Panduan untuk Claude Code saat bekerja di repository DiaKita.
 
 ## Tentang Proyek
 
-SIGAP DIARE adalah website edukasi kesehatan dan pemantauan sederhana untuk ibu/pengasuh balita dalam mencegah dan menangani diare. Antarmuka berbahasa Indonesia, responsif (mobile-first), dengan login wajib untuk fitur personal. Website juga dipakai sebagai instrumen penelitian (pretest/posttest).
+DiaKita adalah website edukasi kesehatan dan pemantauan sederhana untuk ibu/pengasuh balita dalam mencegah dan menangani diare. Antarmuka berbahasa Indonesia, responsif (mobile-first), dengan login wajib untuk fitur personal. Website juga dipakai sebagai instrumen penelitian (pretest/posttest).
 
 Dokumen acuan (baca sebelum mengerjakan fitur terkait):
 

@@ -5,7 +5,7 @@ export const EVAL_DEFAULT_INTRO = {
   PRETEST:
     "Sebelum mulai belajar, yuk jawab beberapa pertanyaan singkat tentang diare pada anak. Jawab saja sesuai yang Ayah/Bunda ketahui sekarang.",
   POSTTEST:
-    "Selamat, Ayah/Bunda sudah mempelajari materi SIGAP DIARE! Yuk jawab kembali pertanyaan berikut sesuai pengetahuan setelah belajar.",
+    "Selamat, Ayah/Bunda sudah mempelajari materi DiaKita! Yuk jawab kembali pertanyaan berikut sesuai pengetahuan setelah belajar.",
 } as const;
 
 export const EVAL_INSTRUCTIONS = [

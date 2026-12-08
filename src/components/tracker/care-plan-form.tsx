@@ -22,7 +22,7 @@ export function CarePlanForm({
   return (
     <form action={action} className="flex flex-col gap-5">
       <Callout variant="info" title="Isi sesuai anjuran dokter, bidan, atau petugas puskesmas">
-        SIGAP DIARE tidak menentukan takaran obat atau cairan. Kosongkan bagian yang tidak dijelaskan oleh tenaga kesehatan.
+        DiaKita tidak menentukan takaran obat atau cairan. Kosongkan bagian yang tidak dijelaskan oleh tenaga kesehatan.
       </Callout>
       {state.message && <Callout variant="danger">{state.message}</Callout>}
       <TextField

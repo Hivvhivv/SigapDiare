@@ -76,7 +76,7 @@ export async function loginWithAccessCode(_prev: FormState, formData: FormData):
     return { errors: { code: ["Kode akses tidak ditemukan. Periksa kembali atau gunakan Lupa kode akses."] }, values };
   }
   if (user.banned) {
-    return { message: "Akun ini sedang dinonaktifkan. Hubungi admin SIGAP DIARE.", values };
+    return { message: "Akun ini sedang dinonaktifkan. Hubungi admin DiaKita.", values };
   }
 
   clearAttempts(limitKey);
@@ -90,7 +90,7 @@ const adminLoginSchema = z.object({
 });
 
 // Hash palsu agar waktu respons sama saat email tidak terdaftar.
-const dummyHash = hashPassword("sigap-diare-dummy-password");
+const dummyHash = hashPassword("diakita-dummy-password");
 
 export async function loginAdmin(_prev: FormState, formData: FormData): Promise<FormState> {
   const values = { email: formString(formData, "email") };

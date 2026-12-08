@@ -182,7 +182,7 @@ export function GuidanceCheck({ childName, childAgeMonths }: { childName: string
           )}
           <p className="flex gap-2 text-caption text-on-surface-variant">
             <Info aria-hidden className="size-4 shrink-0" />
-            Takaran ditulis dan disetujui tenaga kesehatan, bukan dihitung otomatis oleh SIGAP DIARE.
+            Takaran ditulis dan disetujui tenaga kesehatan, bukan dihitung otomatis oleh DiaKita.
           </p>
         </section>
       )}

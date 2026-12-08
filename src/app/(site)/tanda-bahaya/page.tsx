@@ -48,7 +48,7 @@ export default function DangerSignsPage() {
       </ol>
 
       <Callout variant="disclaimer" className="mt-8">
-        Informasi ini membantu Ayah/Bunda mengenali kondisi yang perlu pertolongan segera. SIGAP DIARE tidak menggantikan
+        Informasi ini membantu Ayah/Bunda mengenali kondisi yang perlu pertolongan segera. DiaKita tidak menggantikan
         pemeriksaan oleh tenaga kesehatan.
       </Callout>
     </Container>

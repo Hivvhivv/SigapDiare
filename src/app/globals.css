@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Token design system SIGAP DIARE. Lihat DESIGN.md §2–§4 dan §12. */
+/* Token design system DiaKita. Lihat DESIGN.md §2–§4 dan §12. */
 
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;

@@ -14,11 +14,11 @@ export const RESET_COPY = {
   done: "Password berhasil diatur ulang. Silakan masuk dengan password baru.",
   forgotLink: "Lupa password?",
   backToLogin: "Kembali ke Login Admin",
-  emailSubject: "Atur ulang password Admin SIGAP DIARE",
+  emailSubject: "Atur ulang password Admin DiaKita",
   emailBody: (name: string, link: string) =>
     `Halo ${name},\n\n` +
-    "Ada permintaan untuk mengatur ulang password akun admin SIGAP DIARE Anda. Buka tautan berikut dalam 30 menit:\n\n" +
+    "Ada permintaan untuk mengatur ulang password akun admin DiaKita Anda. Buka tautan berikut dalam 30 menit:\n\n" +
     `${link}\n\n` +
     "Tautan hanya bisa dipakai sekali. Bila Anda tidak memintanya, abaikan email ini; password Anda tidak berubah.\n\n" +
-    "— SIGAP DIARE",
+    "— DiaKita",
 };

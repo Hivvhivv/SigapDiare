@@ -21,7 +21,7 @@ export default async function EvaluationPage() {
         title="Kuis Pengetahuan"
         illustration="kuis"
         tone="sunny"
-        description="Ada dua kuis singkat: Kuis Awal sebelum belajar dan Kuis Akhir sesudahnya. Jawaban Ayah/Bunda membantu penelitian SIGAP DIARE."
+        description="Ada dua kuis singkat: Kuis Awal sebelum belajar dan Kuis Akhir sesudahnya. Jawaban Ayah/Bunda membantu penelitian DiaKita."
       />
       <ul className="flex flex-col gap-4">
         {phases.map((phase) => (

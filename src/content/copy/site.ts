@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export const SITE_NAME = "SIGAP DIARE";
+export const SITE_NAME = "DiaKita";
 // Tagline asli dokumen master: "Sahabat Ibu untuk ...". Diperluas agar menyapa ayah juga.
 export const TAGLINE = "Sahabat Ayah Bunda untuk Cegah dan Tangani Diare pada Si Kecil.";
 export const TAGLINE_SHORT = "Sahabat Ayah Bunda & Si Kecil";

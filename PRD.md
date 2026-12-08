@@ -1,4 +1,4 @@
-# PRD: SIGAP DIARE
+# PRD: DiaKita
 
 **Sahabat Ayah Bunda untuk Cegah dan Tangani Diare pada Si Kecil**
 
@@ -16,7 +16,7 @@
 
 ## 1. Ringkasan
 
-SIGAP DIARE membantu ibu dan pengasuh balita memahami, mencegah, dan melakukan penanganan awal diare. Pengguna dapat membaca materi edukasi, mencatat kondisi anak, menjalankan checklist pencegahan harian, membuat pengingat, dan mengikuti evaluasi pengetahuan (pretest/posttest) yang menjadi bagian dari penelitian.
+DiaKita membantu ibu dan pengasuh balita memahami, mencegah, dan melakukan penanganan awal diare. Pengguna dapat membaca materi edukasi, mencatat kondisi anak, menjalankan checklist pencegahan harian, membuat pengingat, dan mengikuti evaluasi pengetahuan (pretest/posttest) yang menjadi bagian dari penelitian.
 
 Empat pilar produk: **Edukasi**, **Pencegahan**, **Pemantauan**, **Evaluasi**.
 
@@ -39,7 +39,7 @@ Empat pilar produk: **Edukasi**, **Pencegahan**, **Pemantauan**, **Evaluasi**.
 
 ## 4. Non-Goals
 
-SIGAP DIARE **bukan**:
+DiaKita **bukan**:
 
 - Alat diagnosis diare atau penentu derajat dehidrasi.
 - Pengganti pemeriksaan dokter atau resep.
@@ -311,7 +311,7 @@ Skor total dan subskor per bagian dihitung server. Kunci pilihan dan contoh jawa
 
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
-| FOOT-01 | Footer 4 kolom: identitas SIGAP DIARE + deskripsi; Edukasi & Penanganan (tautan materi); Fitur Pendamping (tautan fitur); Layanan Darurat (kartu hotline 119 dan anjuran ke fasilitas kesehatan terdekat) | P0 |
+| FOOT-01 | Footer 4 kolom: identitas DiaKita + deskripsi; Edukasi & Penanganan (tautan materi); Fitur Pendamping (tautan fitur); Layanan Darurat (kartu hotline 119 dan anjuran ke fasilitas kesehatan terdekat) | P0 |
 | FOOT-02 | Bar bawah: hak cipta, Bantuan, Kebijakan Privasi | P0 |
 | FOOT-03 | Tepat di bawah footer: tautan kecil **Login Admin** menuju `/admin/masuk` | P0 |
 | FOOT-04 | Footer tampil di halaman responden dan halaman publik (landing, masuk, daftar, tanda bahaya); tidak tampil di area admin | P0 |
@@ -423,7 +423,7 @@ Ketentuan:
 ## Lampiran A. Teks Kunci
 
 - **Hero beranda (sudah login):** "Selamat pagi/siang/sore/malam, {nama depan}!" (sesuai jam WIB) / "Semoga {nama anak} sehat dan ceria hari ini. Yuk, cek kebiasaan sehat di rumah dan catat kondisi si kecil bila ada keluhan."
-- **Hero landing (belum login):** "Selamat Datang di SIGAP DIARE!" / "Sahabat Ayah Bunda untuk Cegah dan Tangani Diare pada Si Kecil." / "Pelajari informasi penting seputar diare pada anak, mulai dari mengenali gejala, mencegah penularan, hingga memahami langkah penanganan awal yang tepat."
+- **Hero landing (belum login):** "Selamat Datang di DiaKita!" / "Sahabat Ayah Bunda untuk Cegah dan Tangani Diare pada Si Kecil." / "Pelajari informasi penting seputar diare pada anak, mulai dari mengenali gejala, mencegah penularan, hingga memahami langkah penanganan awal yang tepat."
 - **Banner tanda bahaya:** "Kenali Tanda Bahaya Diare!" / "Jika anak tampak sangat lemas, tidak mampu minum atau menyusu, atau menunjukkan tanda dehidrasi berat, segera cari pertolongan medis."
 - **Mengenal Diare:** "Apa Itu Diare?" / "Diare merupakan kondisi ketika anak mengalami buang air besar dengan konsistensi tinja lebih cair atau lembek dan frekuensinya lebih sering dari biasanya. Diare dapat disebabkan oleh infeksi virus, bakteri, atau parasit."
 - **Pencegahan:** "Cegah Diare Dimulai dari Rumah!" / "Menjaga kebersihan tangan, makanan, air, dan lingkungan merupakan langkah penting untuk membantu mencegah diare pada anak."
@@ -433,7 +433,7 @@ Ketentuan:
 - **Checklist:** "Yuk, pastikan kebiasaan sehat berikut dilakukan setiap hari!"
 - **Pelacak:** "Catat kondisi si kecil untuk membantu Anda memantau perubahan dari waktu ke waktu."
 - **Pretest:** "Sebelum mulai mempelajari materi, silakan jawab beberapa pertanyaan berikut untuk mengetahui pengetahuan awal Anda mengenai diare pada anak."
-- **Posttest:** "Selamat! Anda telah mempelajari materi SIGAP DIARE. Silakan jawab kembali pertanyaan berikut sesuai pengetahuan Anda setelah mengikuti edukasi."
+- **Posttest:** "Selamat! Anda telah mempelajari materi DiaKita. Silakan jawab kembali pertanyaan berikut sesuai pengetahuan Anda setelah mengikuti edukasi."
 
 ## Lampiran B. FAQ Awal
 

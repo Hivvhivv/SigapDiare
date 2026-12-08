@@ -3,7 +3,7 @@ import { isResetTokenShape, newPasswordSchema, resetRequestSchema } from "./pass
 
 describe("resetRequestSchema", () => {
   it("menerima dan merapikan email", () => {
-    expect(resetRequestSchema.parse({ email: "Admin@SigapDiare.local" })).toEqual({ email: "admin@sigapdiare.local" });
+    expect(resetRequestSchema.parse({ email: "Admin@diakita.local" })).toEqual({ email: "admin@diakita.local" });
   });
 
   it("menolak email tidak valid", () => {

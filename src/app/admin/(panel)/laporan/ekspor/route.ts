@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
         p.usage ? "tidak" : "ya",
       ]),
     ];
-    filename = `sigap-diare_ringkasan-evaluasi_${stamp}.csv`;
+    filename = `diakita_ringkasan-evaluasi_${stamp}.csv`;
   } else if (kind === "aktivitas") {
     const range = await reportRange({ periode: params.get("periode"), dari: params.get("dari"), sampai: params.get("sampai") });
     const usage = await getUsageReport(range);
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
       ["tanggal", "responden_aktif", ...ACTIVITY_COLUMNS.map((c) => c.csv)],
       ...usage.daily.map((d) => [d.date, d.activeUsers, ...ACTIVITY_COLUMNS.map((c) => d.counts[c.type])]),
     ];
-    filename = `sigap-diare_aktivitas_${range.from.replaceAll("-", "")}-${range.to.replaceAll("-", "")}.csv`;
+    filename = `diakita_aktivitas_${range.from.replaceAll("-", "")}-${range.to.replaceAll("-", "")}.csv`;
   } else {
     notFound();
   }

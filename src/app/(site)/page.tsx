@@ -21,7 +21,7 @@ export default async function LandingPage(props: PageProps<"/">) {
     <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-4 py-6 lg:gap-16 lg:px-8 lg:py-12">
       {akun === "dihapus" && (
         <Callout variant="success" title="Akun sudah dihapus">
-          Terima kasih sudah memakai SIGAP DIARE. Data akun dan data si kecil sudah kami hapus.
+          Terima kasih sudah memakai DiaKita. Data akun dan data si kecil sudah kami hapus.
         </Callout>
       )}
       <section className="relative isolate grid items-center gap-4 overflow-hidden rounded-xl border border-primary-100 bg-linear-to-b from-secondary-100 via-primary-50 to-surface p-6 pb-4 lg:grid-cols-12 lg:gap-8 lg:p-10">
@@ -30,7 +30,7 @@ export default async function LandingPage(props: PageProps<"/">) {
           <h1 className="text-display font-bold lg:text-display-lg">
             Selamat Datang di{" "}
             <span className="block text-[2.75rem] leading-tight font-extrabold tracking-tight text-primary-800 lg:text-[4rem]">
-              SIGAP DIARE!
+              DiaKita!
             </span>
           </h1>
           <p className="text-h3 font-semibold text-primary-800">{TAGLINE}</p>
@@ -71,7 +71,7 @@ export default async function LandingPage(props: PageProps<"/">) {
       </section>
 
       <section aria-labelledby="pilar-title">
-        <SectionHeader id="pilar-title" eyebrow="Isi website" title="Apa yang Ada di SIGAP DIARE?" />
+        <SectionHeader id="pilar-title" eyebrow="Isi website" title="Apa yang Ada di DiaKita?" />
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {LANDING_PILLARS.map(({ title, text, illustration, tone }) => (
             <li key={title} className={cn("flex flex-col overflow-hidden rounded-xl border", TONES[tone].tile)}>

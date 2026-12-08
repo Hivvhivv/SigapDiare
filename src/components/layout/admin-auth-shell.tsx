@@ -20,7 +20,7 @@ export function AdminAuthShell({
       <header className="bg-neutral-800 text-white">
         <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-3 px-4 lg:px-8">
           <LogoMark className="size-8" />
-          <span className="font-bold">SIGAP DIARE · Admin</span>
+          <span className="font-bold">DiaKita · Admin</span>
         </div>
       </header>
       <main className="flex flex-1 items-start justify-center px-4 py-12">

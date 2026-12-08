@@ -50,7 +50,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-outline-variant/70">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-caption text-on-surface-variant lg:px-8">
-          <p>© 2026 SIGAP DIARE</p>
+          <p>© 2026 DiaKita</p>
           <p className="flex gap-3">
             <Link href="/lupa-kode" className="hover:underline">
               Bantuan

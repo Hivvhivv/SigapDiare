@@ -1,6 +1,6 @@
-# ARCHITECTURE.md: SIGAP DIARE
+# ARCHITECTURE.md: Dia Kita
 
-Dokumen ini menjelaskan arsitektur teknis SIGAP DIARE: stack, struktur kode, model data, autentikasi, mesin keselamatan, alur konten, evaluasi penelitian, notifikasi, keamanan, dan deployment. Kebutuhan produk ada di [PRD.md](PRD.md); design system di [DESIGN.md](DESIGN.md).
+Dokumen ini menjelaskan arsitektur teknis Dia Kita: stack, struktur kode, model data, autentikasi, mesin keselamatan, alur konten, evaluasi penelitian, notifikasi, keamanan, dan deployment. Kebutuhan produk ada di [PRD.md](PRD.md); design system di [DESIGN.md](DESIGN.md).
 
 ---
 
@@ -60,7 +60,7 @@ Dokumen ini menjelaskan arsitektur teknis SIGAP DIARE: stack, struktur kode, mod
 ## 4. Struktur Folder
 
 ```
-sigap-diare/
+DiaKita/
 ├─ prisma/
 │  ├─ schema.prisma
 │  ├─ migrations/

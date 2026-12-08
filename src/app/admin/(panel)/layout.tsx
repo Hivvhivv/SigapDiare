@@ -15,7 +15,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
         <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-6">
           <div className="flex items-center gap-3">
             <LogoMark className="size-8" />
-            <span className="font-bold">SIGAP DIARE · Admin</span>
+            <span className="font-bold">DiaKita · Admin</span>
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden text-[0.9375rem] text-neutral-300 sm:inline">

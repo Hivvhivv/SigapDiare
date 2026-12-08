@@ -12,7 +12,7 @@ export default async function PrivacyPage() {
 
   return (
     <Container narrow>
-      <PageHeader title="Kebijakan Privasi" description="Ringkasan cara SIGAP DIARE menjaga data Ayah/Bunda dan si kecil." />
+      <PageHeader title="Kebijakan Privasi" description="Ringkasan cara DiaKita menjaga data Ayah/Bunda dan si kecil." />
       <Callout variant="info" className="mb-8">
         Versi kebijakan: {policy.version}
         {policy.updatedAt && `, berlaku sejak ${formatDateId(policy.updatedAt)}`}.

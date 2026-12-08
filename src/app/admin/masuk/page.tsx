@@ -16,7 +16,7 @@ export default async function AdminLoginPage(props: PageProps<"/admin/masuk">) {
   const { reset } = await props.searchParams;
 
   return (
-    <AdminAuthShell title="Login Admin" intro="Khusus pengelola dan peneliti SIGAP DIARE.">
+    <AdminAuthShell title="Login Admin" intro="Khusus pengelola dan peneliti DiaKita.">
       {reset === "1" && (
         <div className="mb-5">
           <Callout variant="success">{RESET_COPY.done}</Callout>

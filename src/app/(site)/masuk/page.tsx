@@ -14,7 +14,7 @@ export default async function LoginPage(props: PageProps<"/masuk">) {
   const { next } = await props.searchParams;
 
   return (
-    <AuthCard illustration="sambut" title="Masuk ke SIGAP DIARE" description="Masukkan kode akses yang Anda terima saat mendaftar.">
+    <AuthCard illustration="sambut" title="Masuk ke DiaKita" description="Masukkan kode akses yang Anda terima saat mendaftar.">
       <AccessCodeLoginForm next={safeNextPath(typeof next === "string" ? next : null) ?? undefined} />
     </AuthCard>
   );

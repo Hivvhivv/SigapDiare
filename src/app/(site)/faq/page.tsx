@@ -85,7 +85,7 @@ export default async function FaqPage(props: PageProps<"/faq">) {
           Masih ada pertanyaan?
         </h2>
         <p className="text-body text-on-surface-variant">
-          {contact ?? "Hubungi pengelola SIGAP DIARE. Untuk kondisi si kecil yang mengkhawatirkan, segera ke fasilitas kesehatan terdekat."}
+          {contact ?? "Hubungi pengelola DiaKita. Untuk kondisi si kecil yang mengkhawatirkan, segera ke fasilitas kesehatan terdekat."}
         </p>
         {whatsapp && (
           <a

@@ -58,7 +58,7 @@ export function RegisterForm() {
             <Link href="/kebijakan-privasi" target="_blank" className="font-semibold text-primary-700 underline">
               kebijakan privasi
             </Link>{" "}
-            dan bersedia data saya serta anak saya disimpan untuk keperluan pemantauan dan penelitian SIGAP DIARE.
+            dan bersedia data saya serta anak saya disimpan untuk keperluan pemantauan dan penelitian DiaKita.
           </span>
         </label>
         <FieldError id="field-consent" errors={state.errors?.consent} />

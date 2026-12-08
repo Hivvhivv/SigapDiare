@@ -38,7 +38,7 @@ export function SettingsForm({ initial }: { initial: SettingsFormValues }) {
           id="field-supportContact"
           label="Keterangan kontak"
           optional
-          hint={`Tampil di halaman Lupa Kode dan Tanya Jawab (maks. ${SUPPORT_CONTACT_MAX} karakter). Contoh: Tim Peneliti SIGAP DIARE, Senin–Jumat pukul 08.00–16.00 WIB.`}
+          hint={`Tampil di halaman Lupa Kode dan Tanya Jawab (maks. ${SUPPORT_CONTACT_MAX} karakter). Contoh: Tim Peneliti DiaKita, Senin–Jumat pukul 08.00–16.00 WIB.`}
           errors={state.errors?.supportContact}
         >
           <textarea

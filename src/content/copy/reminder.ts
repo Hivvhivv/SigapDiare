@@ -26,12 +26,12 @@ export const REMINDER_TEMPLATES = {
 export type ReminderTemplateKey = keyof typeof REMINDER_TEMPLATES;
 
 export const REMINDER_MEDICINE_NOTE =
-  "Untuk obat atau suplemen, tulis instruksi persis seperti yang diberikan tenaga kesehatan. SIGAP DIARE tidak menyarankan takaran.";
+  "Untuk obat atau suplemen, tulis instruksi persis seperti yang diberikan tenaga kesehatan. DiaKita tidak menyarankan takaran.";
 
 // Notifikasi web push (REMIND-04).
 export const PUSH_COPY = {
   title: "Notifikasi di perangkat ini",
-  off: "Aktifkan supaya HP berbunyi saat waktunya tiba, walau SIGAP DIARE tidak sedang dibuka.",
+  off: "Aktifkan supaya HP berbunyi saat waktunya tiba, walau DiaKita tidak sedang dibuka.",
   on: "Notifikasi aktif di perangkat ini. Isi notifikasi hanya nama pengingat.",
   enable: "Aktifkan Notifikasi",
   disable: "Matikan",
@@ -42,7 +42,7 @@ export const PUSH_COPY = {
   denied: "Izin notifikasi ditolak. Untuk mengaktifkan, izinkan notifikasi untuk situs ini di pengaturan browser.",
   failed: "Notifikasi belum berhasil diaktifkan. Coba lagi.",
   iosInstall:
-    "Di iPhone/iPad, notifikasi hanya bekerja bila SIGAP DIARE ditambahkan ke Layar Utama: ketuk tombol Bagikan di Safari, pilih \"Tambah ke Layar Utama\", lalu buka SIGAP DIARE dari ikon tersebut.",
+    "Di iPhone/iPad, notifikasi hanya bekerja bila DiaKita ditambahkan ke Layar Utama: ketuk tombol Bagikan di Safari, pilih \"Tambah ke Layar Utama\", lalu buka DiaKita dari ikon tersebut.",
 };
 
 // Notifikasi kuis penelitian (pretest/posttest). Tanpa angka skor atau data kesehatan.

@@ -1,4 +1,4 @@
-# Ilustrasi SIGAP DIARE
+# Ilustrasi DiaKita
 
 Taruh file gambar di folder ini dengan **nama persis** seperti tabel di bawah. Website otomatis memakainya
 (urutan dicari: `.webp`, `.png`, `.jpg`, `.svg`). Selama file belum ada, tampil ilustrasi SVG bawaan.

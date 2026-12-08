@@ -36,7 +36,7 @@ export function parseChildForm(values: Record<string, string>, today: Date): Res
   const birthDate = dateOnlyToUtc(parsed.data.birthDate);
   if (birthDate > today) return { ok: false, errors: { birthDate: ["Tanggal lahir tidak boleh di masa depan"] } };
   if (ageInMonths(birthDate, today) > MAX_CHILD_AGE_MONTHS) {
-    return { ok: false, errors: { birthDate: ["SIGAP DIARE ditujukan untuk anak usia 0–59 bulan (balita)"] } };
+    return { ok: false, errors: { birthDate: ["DiaKita ditujukan untuk anak usia 0–59 bulan (balita)"] } };
   }
   return {
     ok: true,

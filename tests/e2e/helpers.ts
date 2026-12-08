@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 // Harus sama dengan E2E_ADMIN di scripts/e2e-server.mjs (akun seed database uji, bukan akun sungguhan).
-export const E2E_ADMIN = { email: "e2e-admin@sigapdiare.test", password: "e2e-password-rahasia" };
+export const E2E_ADMIN = { email: "e2e-admin@diakita.test", password: "e2e-password-rahasia" };
 
 /** DangerAlert saja (Next.js juga punya route announcer ber-role alert yang selalu ada). */
 export function dangerAlert(page: Page) {

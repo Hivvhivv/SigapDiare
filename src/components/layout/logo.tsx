@@ -18,10 +18,10 @@ export function LogoMark({ className }: { className?: string }) {
  */
 export function Logo({ href = "/", tagline = "sm", compact }: { href?: string; tagline?: "sm" | "xl" | false; compact?: boolean }) {
   return (
-    <Link href={href} className="flex shrink-0 items-center gap-2 rounded-md whitespace-nowrap sm:gap-2.5" aria-label="SIGAP DIARE, ke halaman utama">
+    <Link href={href} className="flex shrink-0 items-center gap-2 rounded-md whitespace-nowrap sm:gap-2.5" aria-label="DiaKita, ke halaman utama">
       <LogoMark className="size-9 sm:size-10" />
       <span className={cn("flex flex-col leading-tight", compact && "max-[359px]:hidden")}>
-        <span className="text-[0.9375rem] font-extrabold tracking-tight text-primary-700 min-[400px]:text-[1.0625rem]">SIGAP DIARE</span>
+        <span className="text-[0.9375rem] font-extrabold tracking-tight text-primary-700 min-[400px]:text-[1.0625rem]">DiaKita</span>
         {tagline && (
           <span className={cn("hidden text-[0.75rem] text-on-surface-variant", tagline === "sm" ? "sm:block" : "xl:block")}>
             Sahabat Ayah Bunda

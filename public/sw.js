@@ -1,4 +1,4 @@
-// Service worker SIGAP DIARE: hanya untuk notifikasi Pengingat (web push). Tidak menyimpan cache halaman,
+// Service worker DiaKita: hanya untuk notifikasi Pengingat (web push). Tidak menyimpan cache halaman,
 // karena halaman berisi data pribadi.
 
 self.addEventListener("install", () => self.skipWaiting());

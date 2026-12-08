@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
   return new Response(toCsv(rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="sigap-diare_responden_${localDateString(new Date()).replaceAll("-", "")}.csv"`,
+      "Content-Disposition": `attachment; filename="diakita_responden_${localDateString(new Date()).replaceAll("-", "")}.csv"`,
       "Cache-Control": "no-store",
     },
   });

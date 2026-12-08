@@ -9,7 +9,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: { default: "SIGAP DIARE", template: "%s · SIGAP DIARE" },
+  title: { default: "DiaKita", template: "%s · DiaKita" },
   description: "Sahabat Ayah Bunda untuk Cegah dan Tangani Diare pada Si Kecil.",
 };
 
